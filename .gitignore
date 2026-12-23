@@ -38,3 +38,6 @@ Thumbs.db
 !.vscode/extensions.json
 samples/datasets/*
 !samples/datasets/README.md
+
+# Demo recording (large binary; regenerate with scripts/ui_flows.py)
+docs/demo/*.webm

@@ -69,7 +69,7 @@ account. The password is generated and stored only in `var/demo_credentials.txt`
 | `a2a_bridge/` | A2A server (JSON-RPC and HTTP+JSON) and an example client |
 | `ml/` | dataset download, RAG evaluation set and scripts, TensorFlow demo, results JSON |
 | `samples/documents` | five synthetic documents for a fictional company, "Larkspur Home Goods Ltd" |
-| `scripts/` | `seed_demo.py`, `smoke_api.py`, `ui_check.py` (screenshots), `gen_api_docs.py` |
+| `scripts/` | `seed_demo.py`, `smoke_api.py`, `ui_check.py` (screenshots), `ui_flows.py` (recorded browser flows), `gen_api_docs.py` |
 | `docker/`, `docker-compose.yml` | images and compose stack |
 | `docs/` | architecture, setup, API, protocols, evaluation, security, testing, progress |
 
@@ -90,10 +90,11 @@ These come from the sample data and a single run each. The full tables and cavea
 
 | Suite | Command | Last result |
 |---|---|---|
-| Backend (unit, integration, MCP and A2A protocol) | `cd backend && ../.venv/Scripts/python -m pytest` | 99 passed |
+| Backend (unit, integration, MCP and A2A protocol) | `cd backend && ../.venv/Scripts/python -m pytest` | 100 passed, 90% line coverage |
 | Backend static checks | `ruff check backend/app backend/tests a2a_bridge mcp_server scripts` and `cd backend && mypy app` | clean |
 | Frontend | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` | 22 passed; lint warnings only |
 | API smoke test (any running backend) | `python scripts/smoke_api.py --base http://127.0.0.1:8000` | passed on SQLite and on PostgreSQL (Docker) |
+| Browser flows (Playwright with Edge, recorded) | `python scripts/ui_flows.py` | upload, train from the form, agent approval in the UI, cited question: passed, no console errors |
 | UI check (Playwright with Edge) | `python scripts/ui_check.py` | 8 pages at 1440px and 390px plus sign-in, and 4 detail views: no console errors, no 5xx |
 
 The GitHub Actions workflow is in [.github/workflows/ci.yml](.github/workflows/ci.yml). It has **not run on

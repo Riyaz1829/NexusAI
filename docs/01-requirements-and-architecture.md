@@ -1,7 +1,8 @@
 # NexusAI — Phase 1: Requirements and Architecture
 
-Status: **Draft revision 2, awaiting approval** (2026-12-23). Revision 2 applies the architecture review (see §11).
-Nothing in this document is implemented yet. Every component listed here is a *plan*.
+Status: **Revision 3** (2026-12-23). Revision 3 records the as-built changes (see §11).
+This document was written as the plan before any code. It is kept as written; where the build differs, the
+differences are listed in [architecture.md](architecture.md#differences-from-the-phase-1-plan).
 The progress tracker ([PROGRESS.md](PROGRESS.md)) records what is actually built and tested.
 
 ---
@@ -679,3 +680,4 @@ depends on them.
 |---|---|---|
 | 1 | 2026-12-23 | First draft |
 | 2 | 2026-12-23 | Architecture review: 19 entities with separate ChatSession and ChatMessage, ownership and Admin rules (§7.2), model registry fields (§7.4), PostgreSQL–ChromaDB consistency (§4.4), citation verification (§8.2), API key security (§8.3), audit logging (§8.4), open decisions (§10) |
+| 3 | 2026-12-23 | As built: the A2A service is the `a2a_bridge` package; API keys carry capability scopes; viewer access uses `viewer_of_id`; rate limits use the `limits` library in process; RAG answers also pass sentence-level attribution; the K-Means k is chosen with a minimum cluster share; LLM agent plans are reconciled with the keyword plan; interrupted jobs are closed out at startup. Details in architecture.md |

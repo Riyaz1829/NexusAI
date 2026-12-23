@@ -110,3 +110,4 @@ React 19 with TypeScript, react-router, TanStack Query and Tailwind 4.
 | RAG: reject uncited answers | plus backend **attribution** for uncited answers, labelled as such | the 3B local model usually omits markers; rejecting all of them lost correct answers |
 | K-Means: choose k by silhouette | log1p on skewed non-negative features, then the best silhouette among k whose smallest cluster is at least 2% | plain silhouette chose a 20-customer outlier split (silhouette 0.929, not useful) |
 | LLM plan used as returned | reconciled against keyword rules (report-only plans rejected, named specialists added) | llama3.2 produced a report-only plan |
+| Background jobs resume after restart (unspecified) | interrupted training and agent runs are marked failed at startup; runs awaiting approval are kept | a restart left jobs stuck in "training" and "running" |
