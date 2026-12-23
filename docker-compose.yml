@@ -58,6 +58,11 @@ services:
     working_dir: /app
     command: ["python", "-m", "a2a_bridge.server", "--host", "0.0.0.0", "--port", "8790",
               "--backend", "http://backend:8000", "--public-url", "http://localhost:8790"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8790/.well-known/agent-card.json').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     depends_on:
       backend:
         condition: service_healthy
