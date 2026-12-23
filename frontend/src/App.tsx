@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { ToastProvider } from './components/ui/Toast'
 import { TopNav } from './components/TopNav'
 import { LoadingBlock } from './components/ui/Feedback'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { LoginPage, RegisterPage } from './pages/Auth'
 
 const Overview = lazy(() => import('./pages/Overview'))
@@ -45,13 +46,16 @@ function RequireAdmin({ children }: { children: ReactNode }) {
 }
 
 function Shell() {
+  const loc = useLocation()
   return (
     <div className="min-h-screen">
       <TopNav />
       <main id="main" className="mx-auto max-w-[1320px] px-4 pb-24 pt-8 md:px-6 md:pt-10">
-        <Suspense fallback={<LoadingBlock rows={8} />}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary resetKey={loc.pathname}>
+          <Suspense fallback={<LoadingBlock rows={8} />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   )

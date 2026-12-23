@@ -90,11 +90,11 @@ These come from the sample data and a single run each. The full tables and cavea
 
 | Suite | Command | Last result |
 |---|---|---|
-| Backend (unit, integration, MCP and A2A protocol) | `cd backend && ../.venv/Scripts/python -m pytest` | 97 passed |
+| Backend (unit, integration, MCP and A2A protocol) | `cd backend && ../.venv/Scripts/python -m pytest` | 99 passed |
 | Backend static checks | `ruff check backend/app backend/tests a2a_bridge mcp_server scripts` and `cd backend && mypy app` | clean |
-| Frontend | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` | 21 passed; lint warnings only |
+| Frontend | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` | 22 passed; lint warnings only |
 | API smoke test (any running backend) | `python scripts/smoke_api.py --base http://127.0.0.1:8000` | passed on SQLite and on PostgreSQL (Docker) |
-| UI check (Playwright with Edge) | `python scripts/ui_check.py` | 16 screens, no console errors, no 5xx |
+| UI check (Playwright with Edge) | `python scripts/ui_check.py` | 8 pages at 1440px and 390px plus sign-in, and 4 detail views: no console errors, no 5xx |
 
 The GitHub Actions workflow is in [.github/workflows/ci.yml](.github/workflows/ci.yml). It has **not run on
 GitHub yet**, because this repository has no remote; its steps were run locally. See [docs/testing.md](docs/testing.md).

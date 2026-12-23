@@ -86,7 +86,7 @@ def _doc_question(request: str) -> str:
     return " ".join(hits) if hits else request
 
 
-def rule_plan(request: str, ws: dict[str, Any], context: dict[str, Any]) -> Plan:
+def rule_plan(request: str, ws: dict[str, Any], context: dict[str, Any], *, fallback: bool = True) -> Plan:
     t = request.lower()
     steps: list[PlanStep] = []
     ds_id = context.get("dataset_id") or _ids(t, "dataset")
@@ -103,7 +103,7 @@ def rule_plan(request: str, ws: dict[str, Any], context: dict[str, Any]) -> Plan
                               params={"action": action, "model_id": model_id, "dataset_id": ds_id,
                                       **({"task": context.get("task"), "target": context.get("target")}
                                          if action == "train" else {})}))
-    if not steps:
+    if not steps and fallback:
         steps.append(PlanStep(agent="document_research", goal="Answer from documents", params={"question": request})
                      if ws["documents"] else PlanStep(agent="data_analyst", goal="Analyse the latest dataset", params={}))
     if re.search(KW["report"], t) or context.get("report"):
@@ -142,12 +142,32 @@ def llm_plan(request: str, ws: dict[str, Any], context: dict[str, Any]) -> Plan:
     return Plan(steps=steps, rationale="LLM function calling", planner=llm.label)
 
 
+def reconcile(plan: Plan, named: Plan, notes: list[str]) -> Plan:
+    """Check an LLM plan against what the request explicitly names (keyword rules, no fallback step).
+
+    * A plan with only a report step has nothing to report on: rejected, so the keyword planner is used.
+    * Specialists the request names but the LLM omitted are added before the report, and the run notes say so.
+    """
+    if all(st.agent == "report" for st in plan.steps):
+        raise LLMUnavailable("planner proposed only a report, with no step to produce results")
+    have = {st.agent for st in plan.steps}
+    missing = [st for st in named.steps if st.agent != "report" and st.agent not in have]
+    report = [st for st in plan.steps if st.agent == "report"] or [st for st in named.steps if st.agent == "report"]
+    if missing:
+        notes.append("added step(s) the request names but the LLM planner omitted: "
+                     + ", ".join(st.agent for st in missing))
+    if missing or (report and "report" not in have):
+        body = [st for st in plan.steps if st.agent != "report"] + missing
+        plan = plan.model_copy(update={"steps": (body + report[:1])[: get_settings().agent_max_steps]})
+    return plan
+
+
 def make_plan(db: Session, p: Principal, request: str, context: dict[str, Any]) -> tuple[Plan, list[str]]:
     ws = _workspace(db, p)
     notes: list[str] = []
     if get_llm().enabled:
         try:
-            return llm_plan(request, ws, context), notes
+            return reconcile(llm_plan(request, ws, context), rule_plan(request, ws, context, fallback=False), notes), notes
         except LLMUnavailable as exc:
             notes.append(f"LLM planner unavailable or invalid ({str(exc)[:120]}); keyword planner used")
     return rule_plan(request, ws, context), notes

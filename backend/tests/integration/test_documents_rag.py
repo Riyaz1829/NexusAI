@@ -126,6 +126,15 @@ def test_uncited_answer_is_attributed_only_when_supported(client, analyst):
     r = client.post("/api/v1/rag/ask", headers=h, json=q).json()
     assert r["status"] == "not_found"
 
+    # restating the question is not evidence; the added information ("30 days") must be in the passage
+    claims = {"question": "Within how many days must expense claims be submitted?"}
+    gateway.set_override(NoMarkers("Expense claims must be submitted within 30 days."))
+    r = client.post("/api/v1/rag/ask", headers=h, json=claims).json()
+    assert r["status"] == "answered" and r["verification"] == "attributed", r
+    gateway.set_override(NoMarkers("Expense claims must be submitted within 30 days to the Tokyo office by courier."))
+    r = client.post("/api/v1/rag/ask", headers=h, json=claims).json()
+    assert r["status"] == "not_found"
+
 
 def test_prompt_injection_text_is_treated_as_data(client, analyst):
     h = analyst["headers"]

@@ -142,27 +142,42 @@ def verify_citations(out: AnswerOut, ev: list[Evidence]) -> tuple[list[Evidence]
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
+def _norm(terms: set[str]) -> set[str]:
+    """Fold simple plurals so 'refunds' supports 'refund' (attribution only)."""
+    return {t[:-1] if len(t) > 4 and t.endswith("s") and not t.endswith("ss") else t for t in terms}
+
+
 def attribute(answer_text: str, ev: list[Evidence], min_coverage: float = 0.6, question: str = "",
               question_coverage: float = 0.5) -> list[Evidence]:
     """Backend attribution for answers that carry no [n] markers (small local models often omit them).
 
-    A block supports the answer only if every number in the answer occurs in that block and at least
-    `min_coverage` of the answer's content terms occur in it. A bare figure ("30", "41.3%") has no content
-    terms; it is supported only by a block that holds every number and at least `question_coverage` of the
-    question's content terms. Unsupported answers stay rejected.
+    Restating the question proves nothing, so an answer is judged on what it adds. A block supports it only if
+    every number in the answer occurs in the block and either
+    * the block covers at least `min_coverage` of the terms the answer adds beyond the question, or
+    * the answer has numbers and adds at most one word (a figure with its unit, e.g. "GBP 140"), or
+    * the answer adds nothing but a figure ("30") and the block covers `question_coverage` of the question terms.
+    Anything else stays rejected, including an answer that appends invented details to a restated question.
     """
-    terms = _terms(answer_text)
+    q_terms = _norm(_terms(question))
+    added = {t for t in _norm(_terms(answer_text)) - q_terms if not t.isdigit()}  # numbers are checked separately
     numbers = {n.replace(",", "") for n in NUMBER.findall(answer_text)}
-    if not terms:
-        q_terms = _terms(question)
-        if not numbers or not q_terms:
-            return []
-        terms, min_coverage = q_terms, question_coverage
+    if not added and (not numbers or not q_terms):
+        return []
+
+    def covered(want: set[str], have: set[str], share: float) -> bool:
+        return bool(want) and len(want & have) / len(want) >= share
+
     out = []
     for e in ev:
-        block_terms = _terms(e.text)
+        block_terms = _norm(_terms(e.text))
         block_numbers = {n.replace(",", "") for n in NUMBER.findall(e.text)}
-        if numbers <= block_numbers and len(terms & block_terms) / len(terms) >= min_coverage:
+        if not numbers <= block_numbers:
+            continue
+        if added:
+            ok = covered(added, block_terms, min_coverage) or (bool(numbers) and len(added) <= 1)
+        else:
+            ok = covered(q_terms, block_terms, question_coverage)
+        if ok:
             out.append(e)
     return out
 

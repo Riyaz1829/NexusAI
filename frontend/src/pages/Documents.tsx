@@ -78,7 +78,7 @@ function Research({ docs, loading, toLibrary }: { docs: DocumentRow[]; loading: 
     mutationFn: (id: number) => api(`/chat/sessions/${id}`, { method: 'DELETE' }),
     onSuccess: () => { setSession(null); qc.invalidateQueries({ queryKey: ['chat-sessions'] }); toast({ tone: 'success', title: 'Conversation deleted' }) },
   })
-  useEffect(() => end.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }), [messages.data?.length, ask.isPending])
+  useEffect(() => { void end.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }) }, [messages.data?.length, ask.isPending])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const q = question.trim()
@@ -230,7 +230,7 @@ function SourceViewer({ documentId, page, quote, docs, onClose }: { documentId: 
   const doc = docs.find((d) => d.id === documentId)
   const [pg, setPg] = useState(page)
   const [pdfOpen, setPdfOpen] = useState(false)
-  useEffect(() => setPg(page), [page, documentId])
+  useEffect(() => { setPg(page) }, [page, documentId])
   const q = useQuery({ queryKey: ['pages', documentId, pg], queryFn: () => api<{ filename: string; page_count: number | null; chunks: { chunk_id: number; page_number: number | null; text: string }[] }>(`/documents/${documentId}/pages${pg ? `?page=${pg}` : ''}`) })
   const text = useMemo(() => (q.data?.chunks ?? []).map((c) => c.text).join('\n\n'), [q.data])
   return (

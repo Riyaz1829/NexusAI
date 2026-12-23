@@ -159,3 +159,41 @@ def test_failed_step_is_named_in_final_answer(client, analyst):
     run = client.post("/api/v1/agents/runs", headers=h, json={"request": "analyse dataset 987654"}).json()
     run = _wait(client, h, run["id"])
     assert "failed" in run["final_output"]["answer"]
+
+
+def test_report_only_llm_plan_is_rejected_for_keyword_plan(client, analyst):
+    """llama3.2 once planned only a report for 'Analyse dataset N ... and produce a report'."""
+    h = analyst["headers"]
+    ds = upload_dataset(client, h)
+
+    class ReportOnly(gateway.LLM):
+        def tool_calls(self, system, user, tools):
+            return [{"name": "report", "args": {"title": "Analysis Report"}}]
+
+        def text(self, system, user):
+            raise gateway.LLMUnavailable("narration off")
+
+    gateway.set_override(ReportOnly("fake", "reportonly"))
+    run = client.post("/api/v1/agents/runs", headers=h,
+                      json={"request": f"Analyse dataset {ds['id']} and produce a report"}).json()
+    assert run["planner"] == "rules"
+    assert [s["agent"] for s in run["plan"]["steps"]] == ["data_analyst", "report"]
+    assert any("only a report" in n for n in run["plan"]["notes"])
+    assert _wait(client, h, run["id"])["status"] == "completed"
+
+
+def test_llm_plan_gets_named_steps_it_omitted(client, analyst):
+    h = analyst["headers"]
+    ds = upload_dataset(client, h)
+    upload_document(client, h)
+
+    class Partial(gateway.LLM):
+        def tool_calls(self, system, user, tools):
+            return [{"name": "data_analyst", "args": {"dataset_id": ds["id"]}}]
+
+    gateway.set_override(Partial("fake", "partial"))
+    run = client.post("/api/v1/agents/runs", headers=h, json={
+        "request": f"Analyse dataset {ds['id']}, check the travel policy for the hotel limit, and produce a report"}).json()
+    assert run["planner"] == "fake:partial"
+    assert [s["agent"] for s in run["plan"]["steps"]] == ["data_analyst", "document_research", "report"]
+    assert any("omitted" in n and "document_research" in n for n in run["plan"]["notes"])

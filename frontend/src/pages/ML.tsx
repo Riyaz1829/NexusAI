@@ -212,7 +212,7 @@ function Predict({ d }: { d: ModelDetail }) {
   const feats = useMemo(() => d.feature_schema.features ?? [], [d.feature_schema])
   const initial = useMemo(() => Object.fromEntries(feats.map((f) => [f.name, f.kind === 'numeric' ? String(f.median ?? '') : String(f.most_frequent ?? '')])), [feats])
   const [row, setRow] = useState<Record<string, string>>(initial)
-  useEffect(() => setRow(initial), [initial])
+  useEffect(() => { setRow(initial) }, [initial])
   const pred = useMutation({
     mutationFn: () => api<{ results: { prediction?: string | number; probabilities?: Record<string, number>; cluster?: number }[]; warnings: string[] }>(`/ml/models/${d.id}/predict`, {
       body: { rows: [Object.fromEntries(feats.map((f) => [f.name, f.kind === 'numeric' ? (row[f.name] === '' ? null : Number(row[f.name])) : row[f.name] || null]))] },
