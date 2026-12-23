@@ -1,0 +1,40 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+
+# Runtime data (uploads, vectors, models, reports, sqlite)
+var/
+backend/var/
+*.sqlite3
+*.db
+
+# Downloaded raw datasets (re-created by ml/data/download_datasets.py)
+ml/data/raw/
+ml/tensorflow_demo/artifacts/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+samples/datasets/*
+!samples/datasets/README.md

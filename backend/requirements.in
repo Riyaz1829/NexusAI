@@ -1,0 +1,33 @@
+# Direct runtime dependencies of the NexusAI backend, MCP server and A2A bridge.
+# Exact pins for reproducible installs live in requirements.lock.txt (pip freeze).
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+email-validator
+python-multipart
+sqlalchemy
+alembic
+psycopg[binary]
+pyjwt
+bcrypt
+limits
+httpx
+numpy
+pandas
+openpyxl
+matplotlib
+scikit-learn
+joblib
+torch
+sentence-transformers
+chromadb
+pypdf
+python-docx
+reportlab
+langchain-core
+langchain-text-splitters
+langchain-ollama
+langchain-anthropic
+mcp
+a2a-sdk[http-server]

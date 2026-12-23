@@ -1,0 +1,98 @@
+"""Application settings, read from environment variables (prefix NEXUS_) and .env."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="NEXUS_",
+        env_file=(str(REPO_ROOT / ".env"), ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    env: Literal["development", "test", "production"] = "development"
+    secret_key: SecretStr = SecretStr("dev-insecure-secret-change-me-0123456789abcdef")
+    api_key_pepper: SecretStr = SecretStr("dev-insecure-pepper-change-me-0123456789abcdef")
+    access_token_minutes: int = 60
+    jwt_algorithm: str = "HS256"
+
+    database_url: str = "sqlite:///./var/nexus.sqlite3"
+    data_dir: Path = Path("./var")
+    max_upload_mb: int = 20
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+    # LLM
+    llm_provider: Literal["ollama", "anthropic", "rules"] = "ollama"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.2"
+    anthropic_model: str = "claude-haiku-5-5"
+    llm_timeout_seconds: float = 120.0
+
+    # Embeddings / RAG
+    embedding_provider: Literal["sentence-transformers", "hashing"] = "sentence-transformers"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    collection_version: str = "v1"
+    chunk_size: int = 800
+    chunk_overlap: int = 120
+    rag_top_k: int = 5
+    # Used only when no calibration file exists for the active configuration.
+    rag_default_distance_threshold: float = 0.55
+
+    # Agents
+    agent_max_steps: int = 8
+    agent_step_timeout_seconds: float = 120.0
+
+    # API keys
+    api_key_default_days: int = 90
+    api_key_max_days: int = 365
+    api_key_rotation_grace_hours: int = 24
+    api_key_default_rate_per_minute: int = 60
+
+    # Rate limits (per principal or IP)
+    rate_login: str = "10/minute"
+    rate_upload: str = "30/minute"
+    rate_llm: str = "30/minute"
+    rate_default: str = "300/minute"
+
+    # Retention (days)
+    retention_audit_days: int = 90
+    retention_payload_days: int = 30
+    retention_ip_days: int = 30
+
+    bootstrap_admin_email: str | None = None
+    bootstrap_admin_password: SecretStr | None = None
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, v: object) -> object:
+        if isinstance(v, str) and not v.startswith("["):
+            return [o.strip() for o in v.split(",") if o.strip()]
+        return v
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
+
+    def path(self, *parts: str) -> Path:
+        p = self.data_dir.joinpath(*parts)
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
+    def is_insecure_default(self) -> bool:
+        return "dev-insecure" in self.secret_key.get_secret_value()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
