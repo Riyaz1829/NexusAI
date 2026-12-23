@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-23T08:26:35+00:00",
+  "evaluated_at": "2026-12-23T08:50:00+00:00",
   "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
   "chunk_size": 800,
   "chunk_overlap": 120,
@@ -14,9 +14,10 @@
     "hit@5": 1.0,
     "mrr": 0.95
   },
+  "selection_rule": "answerable_kept >= 0.9, then max unanswerable_rejected, then max recall",
   "chosen_threshold": 0.66,
   "best_range": [
-    0.66,
+    0.6,
     0.66
   ],
   "at_chosen": {

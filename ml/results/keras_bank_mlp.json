@@ -1,0 +1,129 @@
+{
+  "trained_at": "2026-12-23T08:52:02+00:00",
+  "dataset": "samples/datasets/bank_marketing.csv",
+  "rows": 41188,
+  "target": "y",
+  "positive_label": "yes",
+  "split": {
+    "seed": 42,
+    "test_size": 0.2,
+    "stratified": true,
+    "validation_fraction_of_train": 0.15,
+    "train_rows": 28007,
+    "validation_rows": 4943,
+    "test_rows": 8238
+  },
+  "inputs_after_encoding": 62,
+  "epochs_run": 17,
+  "best_epoch": 11,
+  "test_metrics": {
+    "accuracy": 0.9008,
+    "precision": 0.6677,
+    "recall": 0.2381,
+    "f1": 0.3511,
+    "roc_auc": 0.8051
+  },
+  "confusion_matrix": {
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "matrix": [
+      [
+        7200,
+        110
+      ],
+      [
+        707,
+        221
+      ]
+    ]
+  },
+  "history": {
+    "accuracy": [
+      0.86253,
+      0.89706,
+      0.89813,
+      0.89874,
+      0.90024,
+      0.89999,
+      0.90024,
+      0.90024,
+      0.90077,
+      0.9012,
+      0.9017,
+      0.90206,
+      0.90249,
+      0.9022,
+      0.90181,
+      0.9022,
+      0.90363
+    ],
+    "loss": [
+      0.35248,
+      0.2905,
+      0.28563,
+      0.28398,
+      0.28137,
+      0.27951,
+      0.27827,
+      0.27887,
+      0.27557,
+      0.27554,
+      0.27385,
+      0.27359,
+      0.27244,
+      0.27234,
+      0.2715,
+      0.27059,
+      0.27008
+    ],
+    "val_accuracy": [
+      0.89864,
+      0.89905,
+      0.90026,
+      0.90026,
+      0.90067,
+      0.89986,
+      0.90047,
+      0.90026,
+      0.90148,
+      0.90208,
+      0.90289,
+      0.90208,
+      0.9035,
+      0.9033,
+      0.90289,
+      0.9033,
+      0.90188
+    ],
+    "val_loss": [
+      0.28424,
+      0.27873,
+      0.2769,
+      0.27579,
+      0.275,
+      0.27448,
+      0.27382,
+      0.27375,
+      0.27325,
+      0.27305,
+      0.27275,
+      0.27307,
+      0.27363,
+      0.27404,
+      0.27311,
+      0.27353,
+      0.27339
+    ]
+  },
+  "versions": {
+    "python": "3.13.2",
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "note": "Single run on CPU; TensorFlow kernels are not bit-for-bit deterministic, so metrics can differ slightly between runs."
+}

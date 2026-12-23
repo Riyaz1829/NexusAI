@@ -8,7 +8,8 @@ questions in ml/data/rag_eval_set.json, then measures:
 * a threshold sweep: an answerable question is "kept" when a gold chunk is within top_k AND within the
   threshold; an unanswerable question is "rejected" when its nearest chunk is beyond the threshold.
 
-The threshold with the best balanced accuracy (ties -> middle of the best range) is reported; with --write it
+The threshold follows Phase 1 decision 6: answerable recall of at least 90%, then the most correct refusals
+(ties: higher recall, then smaller threshold); with --write it
 is stored in backend/app/rag/calibration.json for the active embedding model and chunk settings, and the
 backend then labels its threshold "calibrated". Results go to ml/results/rag_evaluation.json.
 
@@ -38,6 +39,7 @@ from app.rag.extract import extract
 DOCS = ROOT / "samples" / "documents"
 EVAL = ROOT / "ml" / "data" / "rag_eval_set.json"
 OUT = ROOT / "ml" / "results" / "rag_evaluation.json"
+RECALL_TARGET = 0.90
 
 
 def corpus(size: int, overlap: int) -> list[dict[str, Any]]:
@@ -102,10 +104,15 @@ def main() -> None:
         rejected = sum(u["top1_distance"] > t for u in unanswerable) / len(unanswerable)
         sweep.append({"threshold": float(t), "answerable_kept": kept, "unanswerable_rejected": rejected,
                       "balanced_accuracy": (kept + rejected) / 2})
-    best = max(r["balanced_accuracy"] for r in sweep)
-    best_range = [r["threshold"] for r in sweep if r["balanced_accuracy"] == best]
-    chosen = best_range[len(best_range) // 2]
-    at = next(r for r in sweep if r["threshold"] == chosen)
+    # Selection rule (Phase 1 decision 6): answerable recall >= RECALL_TARGET, then maximise correct refusals;
+    # ties go to higher recall, then to the smaller threshold. Falls back to the highest-recall threshold.
+    eligible = [r for r in sweep if r["answerable_kept"] >= RECALL_TARGET] or \
+        [max(sweep, key=lambda r: (r["answerable_kept"], -r["threshold"]))]
+    best_reject = max(r["unanswerable_rejected"] for r in eligible)
+    best_range = [r["threshold"] for r in eligible if r["unanswerable_rejected"] == best_reject]
+    at = max((r for r in eligible if r["unanswerable_rejected"] == best_reject),
+             key=lambda r: (r["answerable_kept"], -r["threshold"]))
+    chosen = at["threshold"]
     current = next((r for r in sweep if r["threshold"] == round(s.rag_default_distance_threshold, 2)), None)
 
     result = {
@@ -113,6 +120,7 @@ def main() -> None:
         "embedding_model": active_model_name(), "chunk_size": s.chunk_size, "chunk_overlap": s.chunk_overlap,
         "top_k": k, "chunks": len(chunks), "answerable": n, "unanswerable": len(unanswerable),
         "label_errors": label_errors, "retrieval": {**hit, "mrr": mrr},
+        "selection_rule": f"answerable_kept >= {RECALL_TARGET}, then max unanswerable_rejected, then max recall",
         "chosen_threshold": chosen, "best_range": [best_range[0], best_range[-1]], "at_chosen": at,
         "at_previous_default": current, "per_question": {"answerable": answerable, "unanswerable": unanswerable},
         "sweep": sweep,
@@ -128,7 +136,7 @@ def main() -> None:
         calibration.save_entry({"embedding_model": result["embedding_model"], "chunk_size": s.chunk_size,
                                 "chunk_overlap": s.chunk_overlap, "distance_threshold": chosen,
                                 "calibrated_at": result["evaluated_at"], "eval_set": "ml/data/rag_eval_set.json",
-                                "balanced_accuracy": at["balanced_accuracy"],
+                                "answerable_kept": at["answerable_kept"], "unanswerable_rejected": at["unanswerable_rejected"],
                                 "questions": n + len(unanswerable)})
         print(f"wrote {calibration.CALIBRATION_FILE}")
 

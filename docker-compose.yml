@@ -1,0 +1,69 @@
+# NexusAI: PostgreSQL + API + web UI (+ optional A2A bridge).
+#   cp .env.example .env   # then set secrets and NEXUS_POSTGRES_PASSWORD
+#   docker compose up --build            -> http://localhost:8080
+#   docker compose --profile a2a up      -> also the A2A bridge on :8790
+# Ollama runs on the host (http://host.docker.internal:11434); set NEXUS_LLM_PROVIDER=rules to run without an LLM.
+name: nexusai
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${NEXUS_POSTGRES_PASSWORD:?set NEXUS_POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus -d nexus"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    image: nexusai-backend:local
+    env_file: .env
+    environment:
+      NEXUS_DATABASE_URL: postgresql+psycopg://nexus:${NEXUS_POSTGRES_PASSWORD}@db:5432/nexus
+      NEXUS_DATA_DIR: /data
+      NEXUS_OLLAMA_BASE_URL: ${NEXUS_DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
+      NEXUS_CORS_ORIGINS: '["http://localhost:8080"]'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    image: nexusai-frontend:local
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  a2a:
+    profiles: ["a2a"]
+    image: nexusai-backend:local
+    working_dir: /app
+    command: ["python", "-m", "a2a_bridge.server", "--host", "0.0.0.0", "--port", "8790",
+              "--backend", "http://backend:8000", "--public-url", "http://localhost:8790"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8790:8790"
+
+volumes:
+  pgdata:
+  appdata:

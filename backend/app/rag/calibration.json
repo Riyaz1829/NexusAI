@@ -5,9 +5,10 @@
       "chunk_size": 800,
       "chunk_overlap": 120,
       "distance_threshold": 0.66,
-      "calibrated_at": "2026-12-23T08:26:35+00:00",
+      "calibrated_at": "2026-12-23T08:50:00+00:00",
       "eval_set": "ml/data/rag_eval_set.json",
-      "balanced_accuracy": 0.7333333333333334,
+      "answerable_kept": 0.9666666666666667,
+      "unanswerable_rejected": 0.5,
       "questions": 40
     }
   ]
