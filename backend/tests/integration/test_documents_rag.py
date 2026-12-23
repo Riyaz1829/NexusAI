@@ -118,6 +118,14 @@ def test_uncited_answer_is_attributed_only_when_supported(client, analyst):
     r = client.post("/api/v1/rag/ask", headers=h, json=q).json()
     assert r["status"] == "not_found"
 
+    gateway.set_override(NoMarkers("140"))  # bare figure: checked against the question's terms instead
+    r = client.post("/api/v1/rag/ask", headers=h, json=q).json()
+    assert r["status"] == "answered" and r["verification"] == "attributed", r
+
+    gateway.set_override(NoMarkers("175"))  # bare figure that no passage contains
+    r = client.post("/api/v1/rag/ask", headers=h, json=q).json()
+    assert r["status"] == "not_found"
+
 
 def test_prompt_injection_text_is_treated_as_data(client, analyst):
     h = analyst["headers"]

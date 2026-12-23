@@ -1,0 +1,305 @@
+{
+  "answerable": [
+    {
+      "q": "What was Larkspur's revenue in FY2025?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 48.6 million [1]"
+    },
+    {
+      "q": "What share of sales came from the online channel?",
+      "status": "not_found",
+      "verification": null,
+      "cited_gold_doc": false,
+      "answer_has_terms": false,
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "How many stores does the company operate?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "The company operates 27 stores. [1]"
+    },
+    {
+      "q": "How many employees did Larkspur have at year end?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "640 [1]"
+    },
+    {
+      "q": "What was the gross margin?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "41.3% [1]"
+    },
+    {
+      "q": "What was the operating profit?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 5.9 million [1]"
+    },
+    {
+      "q": "What final dividend does the board propose?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "4.5 pence [1]"
+    },
+    {
+      "q": "How much was spent on capital expenditure?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 3.2 million [1]"
+    },
+    {
+      "q": "What is the repeat purchase rate?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "46% [1]"
+    },
+    {
+      "q": "What is the Net Promoter Score?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "The Net Promoter Score is 52. [1]"
+    },
+    {
+      "q": "What conversion rate did the telephone financing campaigns achieve?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "11.3% [1]"
+    },
+    {
+      "q": "What revenue is targeted for FY2026?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 52 million [2]"
+    },
+    {
+      "q": "What share of cost of goods comes from the top three suppliers?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "34% [1]"
+    },
+    {
+      "q": "Which trips need director approval?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "Trips with an estimated total cost above GBP 1,500 and international travel. [1]"
+    },
+    {
+      "q": "What is the hotel limit per night in London?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 140 [1]"
+    },
+    {
+      "q": "How much is reimbursed for meals per day?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 35 [1]"
+    },
+    {
+      "q": "What is the mileage rate for using a personal car?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "45 pence per mile [1]"
+    },
+    {
+      "q": "Within how many days must expense claims be submitted?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "30 [1]"
+    },
+    {
+      "q": "Above what amount is a receipt required for an expense?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "GBP 10 [1]"
+    },
+    {
+      "q": "How long must we wait before re-contacting a customer who declined an offer?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "90 days [1]"
+    },
+    {
+      "q": "How many campaign contacts can a customer receive per quarter?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "three [2]"
+    },
+    {
+      "q": "During what hours are telephone marketing calls allowed?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "Telephone calls are allowed only between 09:00 and 19:00, Monday to Saturday. [1]"
+    },
+    {
+      "q": "How quickly must opt-out requests be added to the suppression list?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "within 48 hours [1]"
+    },
+    {
+      "q": "How long is customer marketing data retained?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "24 months [1][3]"
+    },
+    {
+      "q": "Within how many days can items be returned?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "30 [1]"
+    },
+    {
+      "q": "How long is the warranty on furniture frames?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "5 years [1]"
+    },
+    {
+      "q": "How long do refunds take to be issued?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "within 14 days of receiving the item [1]"
+    },
+    {
+      "q": "What is the minimum password length?",
+      "status": "not_found",
+      "verification": null,
+      "cited_gold_doc": false,
+      "answer_has_terms": false,
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "How quickly must security incidents be reported?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "within 24 hours [1]"
+    },
+    {
+      "q": "How long are backups kept?",
+      "status": "answered",
+      "verification": "attributed",
+      "cited_gold_doc": true,
+      "answer_has_terms": true,
+      "answer": "35 days [1]"
+    }
+  ],
+  "unanswerable": [
+    {
+      "q": "What is the CEO's annual salary?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "How many stores does Larkspur have in Germany?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "What is the company's parental leave policy?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "What was the share price at the end of FY2025?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "Which cloud provider hosts the website?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "What is the interest rate on the partner bank's term deposit?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "How many cyber attacks did Larkspur suffer last year?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "What is the dress code for head office staff?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "Who is the head of the Bristol store?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    },
+    {
+      "q": "What is the carbon footprint of the distribution centres?",
+      "status": "not_found",
+      "answer": "I could not find this in your documents."
+    }
+  ],
+  "summary": {
+    "provider": "ollama:llama3.2",
+    "answerable": 30,
+    "answered": 28,
+    "answered_citing_gold_doc": 28,
+    "answered_correctly": 28,
+    "unanswerable": 10,
+    "unanswerable_not_found": 10
+  }
+}

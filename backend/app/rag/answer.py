@@ -142,16 +142,22 @@ def verify_citations(out: AnswerOut, ev: list[Evidence]) -> tuple[list[Evidence]
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
-def attribute(answer_text: str, ev: list[Evidence], min_coverage: float = 0.6) -> list[Evidence]:
+def attribute(answer_text: str, ev: list[Evidence], min_coverage: float = 0.6, question: str = "",
+              question_coverage: float = 0.5) -> list[Evidence]:
     """Backend attribution for answers that carry no [n] markers (small local models often omit them).
 
     A block supports the answer only if every number in the answer occurs in that block and at least
-    `min_coverage` of the answer's content terms occur in it. Unsupported answers stay rejected.
+    `min_coverage` of the answer's content terms occur in it. A bare figure ("30", "41.3%") has no content
+    terms; it is supported only by a block that holds every number and at least `question_coverage` of the
+    question's content terms. Unsupported answers stay rejected.
     """
     terms = _terms(answer_text)
     numbers = {n.replace(",", "") for n in NUMBER.findall(answer_text)}
     if not terms:
-        return []
+        q_terms = _terms(question)
+        if not numbers or not q_terms:
+            return []
+        terms, min_coverage = q_terms, question_coverage
     out = []
     for e in ev:
         block_terms = _terms(e.text)
@@ -195,7 +201,7 @@ def answer(db: Session, p: Principal, question: str, *, document_ids: list[int] 
     text = out.answer
     attributed = False
     if not valid and not invalid:  # the model cited nothing at all: try backend attribution
-        valid = attribute(text, within)[:3]
+        valid = attribute(text, within, question=question)[:3]
         attributed = bool(valid)
         if attributed:
             text = text.rstrip() + " " + "".join(f"[{e.block}]" for e in valid)

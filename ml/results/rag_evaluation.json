@@ -1,0 +1,683 @@
+{
+  "evaluated_at": "2026-12-23T08:26:35+00:00",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "chunk_size": 800,
+  "chunk_overlap": 120,
+  "top_k": 5,
+  "chunks": 14,
+  "answerable": 30,
+  "unanswerable": 10,
+  "label_errors": [],
+  "retrieval": {
+    "hit@1": 0.9,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.95
+  },
+  "chosen_threshold": 0.66,
+  "best_range": [
+    0.66,
+    0.66
+  ],
+  "at_chosen": {
+    "threshold": 0.66,
+    "answerable_kept": 0.9666666666666667,
+    "unanswerable_rejected": 0.5,
+    "balanced_accuracy": 0.7333333333333334
+  },
+  "at_previous_default": {
+    "threshold": 0.55,
+    "answerable_kept": 0.7333333333333333,
+    "unanswerable_rejected": 0.7,
+    "balanced_accuracy": 0.7166666666666666
+  },
+  "per_question": {
+    "answerable": [
+      {
+        "q": "What was Larkspur's revenue in FY2025?",
+        "rank": 1,
+        "gold_distance": 0.3761825214859176,
+        "top1_distance": 0.3761825214859176
+      },
+      {
+        "q": "What share of sales came from the online channel?",
+        "rank": 2,
+        "gold_distance": 0.6870366864628394,
+        "top1_distance": 0.5780203757263376
+      },
+      {
+        "q": "How many stores does the company operate?",
+        "rank": 1,
+        "gold_distance": 0.5531572478169872,
+        "top1_distance": 0.5531572478169872
+      },
+      {
+        "q": "How many employees did Larkspur have at year end?",
+        "rank": 1,
+        "gold_distance": 0.44465936767097647,
+        "top1_distance": 0.44465936767097647
+      },
+      {
+        "q": "What was the gross margin?",
+        "rank": 1,
+        "gold_distance": 0.3848443068834042,
+        "top1_distance": 0.3848443068834042
+      },
+      {
+        "q": "What was the operating profit?",
+        "rank": 1,
+        "gold_distance": 0.5242317743614975,
+        "top1_distance": 0.5242317743614975
+      },
+      {
+        "q": "What final dividend does the board propose?",
+        "rank": 1,
+        "gold_distance": 0.5211510894674687,
+        "top1_distance": 0.5211510894674687
+      },
+      {
+        "q": "How much was spent on capital expenditure?",
+        "rank": 1,
+        "gold_distance": 0.6281394694437195,
+        "top1_distance": 0.6281394694437195
+      },
+      {
+        "q": "What is the repeat purchase rate?",
+        "rank": 1,
+        "gold_distance": 0.45273707388653084,
+        "top1_distance": 0.45273707388653084
+      },
+      {
+        "q": "What is the Net Promoter Score?",
+        "rank": 1,
+        "gold_distance": 0.5198095547263216,
+        "top1_distance": 0.5198095547263216
+      },
+      {
+        "q": "What conversion rate did the telephone financing campaigns achieve?",
+        "rank": 1,
+        "gold_distance": 0.4845474800627918,
+        "top1_distance": 0.4845474800627918
+      },
+      {
+        "q": "What revenue is targeted for FY2026?",
+        "rank": 2,
+        "gold_distance": 0.49927612567667345,
+        "top1_distance": 0.4753385700613546
+      },
+      {
+        "q": "What share of cost of goods comes from the top three suppliers?",
+        "rank": 1,
+        "gold_distance": 0.5353807088854088,
+        "top1_distance": 0.5353807088854088
+      },
+      {
+        "q": "Which trips need director approval?",
+        "rank": 1,
+        "gold_distance": 0.5752146017592102,
+        "top1_distance": 0.5752146017592102
+      },
+      {
+        "q": "What is the hotel limit per night in London?",
+        "rank": 1,
+        "gold_distance": 0.365789159882993,
+        "top1_distance": 0.365789159882993
+      },
+      {
+        "q": "How much is reimbursed for meals per day?",
+        "rank": 1,
+        "gold_distance": 0.5467898855484075,
+        "top1_distance": 0.5467898855484075
+      },
+      {
+        "q": "What is the mileage rate for using a personal car?",
+        "rank": 1,
+        "gold_distance": 0.657632997450398,
+        "top1_distance": 0.657632997450398
+      },
+      {
+        "q": "Within how many days must expense claims be submitted?",
+        "rank": 1,
+        "gold_distance": 0.2601464353567692,
+        "top1_distance": 0.2601464353567692
+      },
+      {
+        "q": "Above what amount is a receipt required for an expense?",
+        "rank": 1,
+        "gold_distance": 0.5798103502180818,
+        "top1_distance": 0.5798103502180818
+      },
+      {
+        "q": "How long must we wait before re-contacting a customer who declined an offer?",
+        "rank": 1,
+        "gold_distance": 0.2908222766112367,
+        "top1_distance": 0.2908222766112367
+      },
+      {
+        "q": "How many campaign contacts can a customer receive per quarter?",
+        "rank": 2,
+        "gold_distance": 0.5994345514717152,
+        "top1_distance": 0.4894696332377858
+      },
+      {
+        "q": "During what hours are telephone marketing calls allowed?",
+        "rank": 1,
+        "gold_distance": 0.34977082336125176,
+        "top1_distance": 0.34977082336125176
+      },
+      {
+        "q": "How quickly must opt-out requests be added to the suppression list?",
+        "rank": 1,
+        "gold_distance": 0.3248492112512238,
+        "top1_distance": 0.3248492112512238
+      },
+      {
+        "q": "How long is customer marketing data retained?",
+        "rank": 1,
+        "gold_distance": 0.2916035196261165,
+        "top1_distance": 0.2916035196261165
+      },
+      {
+        "q": "Within how many days can items be returned?",
+        "rank": 1,
+        "gold_distance": 0.39714364784935285,
+        "top1_distance": 0.39714364784935285
+      },
+      {
+        "q": "How long is the warranty on furniture frames?",
+        "rank": 1,
+        "gold_distance": 0.36609453933713454,
+        "top1_distance": 0.36609453933713454
+      },
+      {
+        "q": "How long do refunds take to be issued?",
+        "rank": 1,
+        "gold_distance": 0.5949040537116637,
+        "top1_distance": 0.5949040537116637
+      },
+      {
+        "q": "What is the minimum password length?",
+        "rank": 1,
+        "gold_distance": 0.5182295970901569,
+        "top1_distance": 0.5182295970901569
+      },
+      {
+        "q": "How quickly must security incidents be reported?",
+        "rank": 1,
+        "gold_distance": 0.5188067710692205,
+        "top1_distance": 0.5188067710692205
+      },
+      {
+        "q": "How long are backups kept?",
+        "rank": 1,
+        "gold_distance": 0.5113976649402688,
+        "top1_distance": 0.5113976649402688
+      }
+    ],
+    "unanswerable": [
+      {
+        "q": "What is the CEO's annual salary?",
+        "top1_distance": 0.6669989651046782
+      },
+      {
+        "q": "How many stores does Larkspur have in Germany?",
+        "top1_distance": 0.40574502729884143
+      },
+      {
+        "q": "What is the company's parental leave policy?",
+        "top1_distance": 0.6939991911906727
+      },
+      {
+        "q": "What was the share price at the end of FY2025?",
+        "top1_distance": 0.4320882327767477
+      },
+      {
+        "q": "Which cloud provider hosts the website?",
+        "top1_distance": 0.8138665154679041
+      },
+      {
+        "q": "What is the interest rate on the partner bank's term deposit?",
+        "top1_distance": 0.49930481656375536
+      },
+      {
+        "q": "How many cyber attacks did Larkspur suffer last year?",
+        "top1_distance": 0.5553714728963123
+      },
+      {
+        "q": "What is the dress code for head office staff?",
+        "top1_distance": 0.7749487770925847
+      },
+      {
+        "q": "Who is the head of the Bristol store?",
+        "top1_distance": 0.5921760383174365
+      },
+      {
+        "q": "What is the carbon footprint of the distribution centres?",
+        "top1_distance": 0.697101602457616
+      }
+    ]
+  },
+  "sweep": [
+    {
+      "threshold": 0.2,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.21,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.22,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.23,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.24,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.25,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.26,
+      "answerable_kept": 0.0,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.27,
+      "answerable_kept": 0.03333333333333333,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5166666666666667
+    },
+    {
+      "threshold": 0.28,
+      "answerable_kept": 0.03333333333333333,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5166666666666667
+    },
+    {
+      "threshold": 0.29,
+      "answerable_kept": 0.03333333333333333,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5166666666666667
+    },
+    {
+      "threshold": 0.3,
+      "answerable_kept": 0.1,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.31,
+      "answerable_kept": 0.1,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.32,
+      "answerable_kept": 0.1,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.33,
+      "answerable_kept": 0.13333333333333333,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5666666666666667
+    },
+    {
+      "threshold": 0.34,
+      "answerable_kept": 0.13333333333333333,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5666666666666667
+    },
+    {
+      "threshold": 0.35,
+      "answerable_kept": 0.16666666666666666,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5833333333333334
+    },
+    {
+      "threshold": 0.36,
+      "answerable_kept": 0.16666666666666666,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.5833333333333334
+    },
+    {
+      "threshold": 0.37,
+      "answerable_kept": 0.23333333333333334,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.6166666666666667
+    },
+    {
+      "threshold": 0.38,
+      "answerable_kept": 0.26666666666666666,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.6333333333333333
+    },
+    {
+      "threshold": 0.39,
+      "answerable_kept": 0.3,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.65
+    },
+    {
+      "threshold": 0.4,
+      "answerable_kept": 0.3333333333333333,
+      "unanswerable_rejected": 1.0,
+      "balanced_accuracy": 0.6666666666666666
+    },
+    {
+      "threshold": 0.41,
+      "answerable_kept": 0.3333333333333333,
+      "unanswerable_rejected": 0.9,
+      "balanced_accuracy": 0.6166666666666667
+    },
+    {
+      "threshold": 0.42,
+      "answerable_kept": 0.3333333333333333,
+      "unanswerable_rejected": 0.9,
+      "balanced_accuracy": 0.6166666666666667
+    },
+    {
+      "threshold": 0.43,
+      "answerable_kept": 0.3333333333333333,
+      "unanswerable_rejected": 0.9,
+      "balanced_accuracy": 0.6166666666666667
+    },
+    {
+      "threshold": 0.44,
+      "answerable_kept": 0.3333333333333333,
+      "unanswerable_rejected": 0.8,
+      "balanced_accuracy": 0.5666666666666667
+    },
+    {
+      "threshold": 0.45,
+      "answerable_kept": 0.36666666666666664,
+      "unanswerable_rejected": 0.8,
+      "balanced_accuracy": 0.5833333333333334
+    },
+    {
+      "threshold": 0.46,
+      "answerable_kept": 0.4,
+      "unanswerable_rejected": 0.8,
+      "balanced_accuracy": 0.6000000000000001
+    },
+    {
+      "threshold": 0.47,
+      "answerable_kept": 0.4,
+      "unanswerable_rejected": 0.8,
+      "balanced_accuracy": 0.6000000000000001
+    },
+    {
+      "threshold": 0.48,
+      "answerable_kept": 0.4,
+      "unanswerable_rejected": 0.8,
+      "balanced_accuracy": 0.6000000000000001
+    },
+    {
+      "threshold": 0.49,
+      "answerable_kept": 0.43333333333333335,
+      "unanswerable_rejected": 0.8,
+      "balanced_accuracy": 0.6166666666666667
+    },
+    {
+      "threshold": 0.5,
+      "answerable_kept": 0.4666666666666667,
+      "unanswerable_rejected": 0.7,
+      "balanced_accuracy": 0.5833333333333333
+    },
+    {
+      "threshold": 0.51,
+      "answerable_kept": 0.4666666666666667,
+      "unanswerable_rejected": 0.7,
+      "balanced_accuracy": 0.5833333333333333
+    },
+    {
+      "threshold": 0.52,
+      "answerable_kept": 0.6,
+      "unanswerable_rejected": 0.7,
+      "balanced_accuracy": 0.6499999999999999
+    },
+    {
+      "threshold": 0.53,
+      "answerable_kept": 0.6666666666666666,
+      "unanswerable_rejected": 0.7,
+      "balanced_accuracy": 0.6833333333333333
+    },
+    {
+      "threshold": 0.54,
+      "answerable_kept": 0.7,
+      "unanswerable_rejected": 0.7,
+      "balanced_accuracy": 0.7
+    },
+    {
+      "threshold": 0.55,
+      "answerable_kept": 0.7333333333333333,
+      "unanswerable_rejected": 0.7,
+      "balanced_accuracy": 0.7166666666666666
+    },
+    {
+      "threshold": 0.56,
+      "answerable_kept": 0.7666666666666667,
+      "unanswerable_rejected": 0.6,
+      "balanced_accuracy": 0.6833333333333333
+    },
+    {
+      "threshold": 0.57,
+      "answerable_kept": 0.7666666666666667,
+      "unanswerable_rejected": 0.6,
+      "balanced_accuracy": 0.6833333333333333
+    },
+    {
+      "threshold": 0.58,
+      "answerable_kept": 0.8333333333333334,
+      "unanswerable_rejected": 0.6,
+      "balanced_accuracy": 0.7166666666666667
+    },
+    {
+      "threshold": 0.59,
+      "answerable_kept": 0.8333333333333334,
+      "unanswerable_rejected": 0.6,
+      "balanced_accuracy": 0.7166666666666667
+    },
+    {
+      "threshold": 0.6,
+      "answerable_kept": 0.9,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7
+    },
+    {
+      "threshold": 0.61,
+      "answerable_kept": 0.9,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7
+    },
+    {
+      "threshold": 0.62,
+      "answerable_kept": 0.9,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7
+    },
+    {
+      "threshold": 0.63,
+      "answerable_kept": 0.9333333333333333,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7166666666666667
+    },
+    {
+      "threshold": 0.64,
+      "answerable_kept": 0.9333333333333333,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7166666666666667
+    },
+    {
+      "threshold": 0.65,
+      "answerable_kept": 0.9333333333333333,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7166666666666667
+    },
+    {
+      "threshold": 0.66,
+      "answerable_kept": 0.9666666666666667,
+      "unanswerable_rejected": 0.5,
+      "balanced_accuracy": 0.7333333333333334
+    },
+    {
+      "threshold": 0.67,
+      "answerable_kept": 0.9666666666666667,
+      "unanswerable_rejected": 0.4,
+      "balanced_accuracy": 0.6833333333333333
+    },
+    {
+      "threshold": 0.68,
+      "answerable_kept": 0.9666666666666667,
+      "unanswerable_rejected": 0.4,
+      "balanced_accuracy": 0.6833333333333333
+    },
+    {
+      "threshold": 0.69,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.4,
+      "balanced_accuracy": 0.7
+    },
+    {
+      "threshold": 0.7,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.71,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.72,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.73,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.74,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.75,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.76,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.77,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.2,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.78,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.1,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.79,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.1,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.8,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.1,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.81,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.1,
+      "balanced_accuracy": 0.55
+    },
+    {
+      "threshold": 0.82,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.83,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.84,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.85,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.86,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.87,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.88,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.89,
+      "answerable_kept": 1.0,
+      "unanswerable_rejected": 0.0,
+      "balanced_accuracy": 0.5
+    }
+  ],
+  "caveat": "Calibrated on 40 labelled questions over a 5-document synthetic corpus; re-run on your own documents before relying on it."
+}
