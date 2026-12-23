@@ -96,7 +96,7 @@ def dataset_report(db: Session, p: Principal, dataset_id: int) -> ReportDoc:
             [c["name"], c["stats"].get("mean"), c["stats"].get("median"), c["stats"].get("min"), c["stats"].get("max"),
              c["stats"].get("std")] for c in num])))
     if prof.insights:
-        secs.append(Section("Computed findings", [f"- {i['message']}" for i in prof.insights[:15]]))
+        secs.append(Section("Computed findings", ["\n".join(f"- {i['message']}" for i in prof.insights[:15])]))
     if prof.llm_summary:
         meta = prof.llm_summary_meta or {}
         note = ("All numbers in this summary were matched to computed statistics."
