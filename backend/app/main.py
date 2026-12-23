@@ -60,10 +60,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         run_migrations()
     maintenance.bootstrap_admin()
     recovered = documents.recover_interrupted()
+    jobs = maintenance.recover_interrupted_jobs()
     purged = maintenance.purge_retention()
     if s.is_insecure_default and s.env == "production":
         raise RuntimeError("refusing to start in production with default secrets")
-    log.info("startup complete", extra={"data": {"recovered_documents": recovered, "retention": purged,
+    log.info("startup complete", extra={"data": {"recovered_documents": recovered, "interrupted_jobs": jobs, "retention": purged,
                                                  "llm": s.llm_provider, "embeddings": s.embedding_provider}})
     yield
 

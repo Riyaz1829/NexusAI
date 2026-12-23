@@ -197,3 +197,33 @@ def test_llm_plan_gets_named_steps_it_omitted(client, analyst):
     assert run["planner"] == "fake:partial"
     assert [s["agent"] for s in run["plan"]["steps"]] == ["data_analyst", "document_research", "report"]
     assert any("omitted" in n and "document_research" in n for n in run["plan"]["notes"])
+
+
+def test_restart_closes_out_interrupted_runs_and_training(client, analyst):
+    """Jobs run on threads in the API process; after a restart nothing is still working on them."""
+    from app.services import maintenance
+
+    h = analyst["headers"]
+    ds = upload_dataset(client, h, classification_csv(), "churn.csv")
+    done = _wait(client, h, client.post("/api/v1/agents/runs", headers=h,
+                                        json={"request": f"analyse dataset {ds['id']}"}).json()["id"])
+    waiting = _wait(client, h, client.post("/api/v1/agents/runs", headers=h, json={
+        "request": f"train a classification model on dataset {ds['id']}",
+        "context": {"dataset_id": ds["id"], "task": "classification", "target": "churned"}}).json()["id"])
+    assert waiting["status"] == "awaiting_approval"
+    trained = client.post("/api/v1/ml/train", headers=h, json={"dataset_id": ds["id"], "task": "classification",
+                                                               "target": "churned", "algorithms": ["logistic_regression"]})
+    mid = trained.json()[0]["id"]
+    wait_for(lambda: client.get(f"/api/v1/ml/models/{mid}", headers=h).json()["status"] in ("ready", "failed"), 120)
+    with SessionLocal() as db:  # simulate a crash mid-run and mid-training
+        db.get(m.AgentRun, done["id"]).status = "running"
+        db.get(m.MLModel, mid).status = "training"
+        db.commit()
+
+    counts = maintenance.recover_interrupted_jobs()
+    assert counts["runs"] >= 1
+    run = client.get(f"/api/v1/agents/runs/{done['id']}", headers=h).json()
+    assert run["status"] == "failed" and "interrupted" in (run.get("error") or "")
+    assert client.get(f"/api/v1/agents/runs/{waiting['id']}", headers=h).json()["status"] == "awaiting_approval"
+    assert counts["models"] >= 1
+    assert client.get(f"/api/v1/ml/models/{mid}", headers=h).json()["status"] == "failed"

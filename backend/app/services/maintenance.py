@@ -16,6 +16,30 @@ from app.services import accounts
 log = get_logger("nexus.maintenance")
 
 
+INTERRUPTED = "interrupted: the server stopped while this was running; start it again"
+
+
+def recover_interrupted_jobs() -> dict[str, int]:
+    """At startup, close out training and agent work that was running when the process stopped.
+
+    Jobs run on threads inside the API process (no durable queue), so after a restart nothing is still
+    working on them. Runs waiting for approval are left alone: approving resumes them from their saved state.
+    """
+    now = datetime.now(UTC)
+    with SessionLocal() as db:
+        models = db.execute(update(m.MLModel).where(m.MLModel.status == "training")
+                            .values(status="failed", error=INTERRUPTED))
+        steps = db.execute(update(m.AgentStep).where(m.AgentStep.status == "running")
+                           .values(status="failed", error=INTERRUPTED))
+        runs = db.execute(update(m.AgentRun).where(m.AgentRun.status.in_(["planning", "running"]))
+                          .values(status="failed", error=INTERRUPTED, finished_at=now))
+        db.commit()
+    out = {k: int(getattr(r, "rowcount", 0) or 0) for k, r in (("models", models), ("steps", steps), ("runs", runs))}
+    if any(out.values()):
+        log.warning("interrupted jobs marked failed", extra={"data": out})
+    return out
+
+
 def bootstrap_admin() -> None:
     s = get_settings()
     if not s.bootstrap_admin_email or not s.bootstrap_admin_password:
