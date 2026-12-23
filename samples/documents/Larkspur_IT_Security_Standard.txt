@@ -1,0 +1,23 @@
+LARKSPUR IT SECURITY STANDARD (version 3.1)
+Synthetic document for the NexusAI demo. Larkspur Home Goods Ltd is a fictional company.
+
+1. PASSWORDS
+Passwords must be at least 12 characters long. Passwords must not be reused across company systems.
+Password managers approved by IT may be used.
+
+2. MULTI-FACTOR AUTHENTICATION
+Multi-factor authentication (MFA) is mandatory for email, remote access (VPN) and all finance systems.
+
+3. DEVICES
+All company laptops must use full-disk encryption. Devices must lock automatically after 5 minutes of inactivity.
+Personal devices may access email only through the approved mobile management app.
+
+4. INCIDENT REPORTING
+Suspected security incidents, including lost devices and phishing emails that were clicked, must be reported to the
+IT service desk within 24 hours.
+
+5. ACCESS REVIEWS
+Line managers review their team's system access every 6 months. Leavers' accounts are disabled on their last day.
+
+6. BACKUPS
+Business systems are backed up daily. Backups are kept for 35 days and restore tests are carried out every quarter.

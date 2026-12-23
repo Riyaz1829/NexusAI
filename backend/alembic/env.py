@@ -6,11 +6,11 @@ from sqlalchemy import engine_from_config, pool
 from app.core.config import get_settings
 from app.db import models  # noqa: F401  (registers tables)
 from app.db.base import Base
+from app.db.session import ensure_sqlite_dir
 
 config = context.config
 url = config.get_main_option("sqlalchemy.url") or get_settings().database_url
-if url.startswith("sqlite:///./"):
-    get_settings().path()
+ensure_sqlite_dir(url)
 target_metadata = Base.metadata
 
 

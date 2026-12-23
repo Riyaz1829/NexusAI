@@ -79,7 +79,15 @@ def data_analyst(ctx: ToolContext, p: DataParams) -> AgentResult:
         if not ds:
             raise ValidationFailed("no datasets uploaded yet")
         ds_id = ds[0]["id"]
-    res = invoke(ctx, "analyse_dataset", {"dataset_id": ds_id, "focus_columns": p.focus_columns})
+    warnings: list[str] = []
+    try:
+        res = invoke(ctx, "analyse_dataset", {"dataset_id": ds_id, "focus_columns": p.focus_columns})
+    except ValidationFailed as exc:
+        if getattr(exc, "code", "") != "unknown_column" or not p.focus_columns:
+            raise
+        # A planner (especially a small LLM) may guess column names; analyse the whole dataset instead.
+        warnings.append(f"ignored focus columns that are not in the dataset: {p.focus_columns}")
+        res = invoke(ctx, "analyse_dataset", {"dataset_id": ds_id, "focus_columns": None})
     ov, ins = res["overview"], res["insights"]
     lines = [f"{res['dataset']['name']} v{res['dataset']['version']}: {ov['rows']:,} rows, {ov['columns']} columns, "
              f"{ov['missing_cells_pct']}% missing cells, {ov['duplicate_rows']:,} duplicate rows."]
@@ -89,7 +97,6 @@ def data_analyst(ctx: ToolContext, p: DataParams) -> AgentResult:
     corr = res["strongest_correlations"][:3]
     if corr:
         lines.append("Strongest correlations: " + "; ".join(f"{c['a']} ~ {c['b']} (r = {c['r']:.3f})" for c in corr) + ".")
-    warnings: list[str] = []
     facts = {"overview": ov, "issues": [i["message"] for i in crit[:6]], "correlations": corr}
     text, by = narrate(facts, " ".join(lines), warnings)
     return AgentResult(agent="data_analyst", title=f"Analysis of {res['dataset']['name']}", summary=text,

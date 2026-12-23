@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./var/nexus.sqlite3"
     data_dir: Path = Path("./var")
     max_upload_mb: int = 20
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:5173"])
 
     # LLM
     llm_provider: Literal["ollama", "anthropic", "rules"] = "ollama"
@@ -72,10 +72,25 @@ class Settings(BaseSettings):
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: SecretStr | None = None
 
+    @field_validator("bootstrap_admin_email")
+    @classmethod
+    def _valid_admin_email(cls, v: str | None) -> str | None:
+        # Fail at startup rather than create an admin who can never log in (login validates emails).
+        if v:
+            from email_validator import EmailNotValidError, validate_email
+            try:
+                return validate_email(v, check_deliverability=False).normalized
+            except EmailNotValidError as exc:
+                raise ValueError(f"NEXUS_BOOTSTRAP_ADMIN_EMAIL is not a valid email: {exc}") from None
+        return v
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
-        if isinstance(v, str) and not v.startswith("["):
+        if isinstance(v, str):
+            if v.strip().startswith("["):
+                import json
+                return json.loads(v)
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
 

@@ -37,6 +37,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer
 
 from app.core.errors import ValidationFailed
 from app.core.security import sha256_file
@@ -66,7 +67,8 @@ ALGORITHMS: dict[str, dict[str, dict[str, Any]]] = {
         "torch_mlp": {"label": "PyTorch MLP", "framework": "pytorch", "defaults": {}},
     },
     "clustering": {
-        "kmeans": {"label": "K-Means", "framework": "sklearn", "defaults": {"k": None, "k_min": 2, "k_max": 8}},
+        "kmeans": {"label": "K-Means", "framework": "sklearn",
+                   "defaults": {"k": None, "k_min": 2, "k_max": 8, "log_transform": "auto", "min_cluster_share": 0.02}},
     },
 }
 for _task in ("classification", "regression"):
@@ -254,6 +256,32 @@ def train_supervised(df: pd.DataFrame, task: str, algo: str, target: str, featur
     return TrainOutcome(metrics, confusion, details, schema, pre_desc, split, files)
 
 
+SKEW_FOR_LOG = 1.0
+
+
+def log1p_columns(X: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    """log(1 + x) for non-negative skewed columns; picklable so it can live inside the saved Pipeline."""
+    X = X.copy()
+    for c in columns:
+        X[c] = np.log1p(np.clip(pd.to_numeric(X[c], errors="coerce").astype(float), 0, None))
+    return X
+
+
+def _skew(col: pd.Series) -> float:
+    value: Any = pd.to_numeric(col, errors="coerce").skew()
+    return 0.0 if pd.isna(value) else float(value)
+
+
+def _log_columns(X: pd.DataFrame, num: list[str], mode: Any) -> list[str]:
+    if mode in (False, "none", "off"):
+        return []
+    if mode in (True, "all"):
+        return [c for c in num if (X[c].dropna() >= 0).all()]
+    if mode != "auto":
+        raise ValidationFailed("log_transform must be auto, all or none", code="invalid_hyperparameter")
+    return [c for c in num if (X[c].dropna() >= 0).all() and abs(_skew(X[c])) > SKEW_FOR_LOG]
+
+
 def train_kmeans(df: pd.DataFrame, features: list[str] | None, hp: dict[str, Any], seed: int,
                  out_dir: Path) -> TrainOutcome:
     feats = features or [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
@@ -264,8 +292,13 @@ def train_kmeans(df: pd.DataFrame, features: list[str] | None, hp: dict[str, Any
         raise ValidationFailed(f"at most {MAX_ROWS} rows")
     num, cat = F.split_kinds(df, feats)
     X = F.prepare_frame(df, num, cat)
+    logged = _log_columns(X, num, hp.get("log_transform", "auto"))
+    log_step = FunctionTransformer(log1p_columns, kw_args={"columns": logged}, validate=False)
     pre = F.build_preprocessor(num, cat)
-    Xt = pre.fit_transform(X)
+    Xt = pre.fit_transform(log_step.fit_transform(X))
+    min_share = float(hp.get("min_cluster_share") or 0.0)
+    if not 0 <= min_share < 0.5:
+        raise ValidationFailed("min_cluster_share must be in [0, 0.5)", code="invalid_hyperparameter")
     rng = np.random.default_rng(seed)
     sample = rng.choice(len(Xt), size=min(5000, len(Xt)), replace=False)
     ks = [int(hp["k"])] if hp.get("k") else list(range(int(hp["k_min"]), int(hp["k_max"]) + 1))
@@ -273,12 +306,22 @@ def train_kmeans(df: pd.DataFrame, features: list[str] | None, hp: dict[str, Any
         raise ValidationFailed("k must be at least 2 and smaller than the number of rows")
     search = []
     best = None
+    fallback = None
     for k in ks:
         km = KMeans(n_clusters=k, n_init=10, random_state=seed).fit(Xt)
         sil = float(silhouette_score(Xt[sample], km.labels_[sample]))
-        search.append({"k": k, "silhouette": round(sil, 5), "inertia": round(float(km.inertia_), 3)})
-        if best is None or sil > best[1]:
+        smallest = float(np.bincount(km.labels_).min() / len(Xt))
+        eligible = smallest >= min_share
+        search.append({"k": k, "silhouette": round(sil, 5), "inertia": round(float(km.inertia_), 3),
+                       "smallest_cluster_share": round(smallest, 4), "eligible": eligible})
+        if fallback is None or sil > fallback[1]:
+            fallback = (km, sil)
+        # Silhouette alone rewards splitting off a handful of outliers; require a minimum cluster share.
+        if eligible and (best is None or sil > best[1]):
             best = (km, sil)
+    selection = "max silhouette among k with smallest cluster >= min_cluster_share"
+    if best is None:
+        best, selection = fallback, "max silhouette (no k met min_cluster_share)"
     assert best is not None
     km = best[0]
     labels = km.labels_
@@ -290,15 +333,17 @@ def train_kmeans(df: pd.DataFrame, features: list[str] | None, hp: dict[str, Any
         prof["numeric_means"] = {c: js(pd.to_numeric(grp[c], errors="coerce").mean()) for c in num}
         prof["top_categories"] = {c: str(grp[c].astype("string").mode().iloc[0]) for c in cat if not grp[c].dropna().empty}
         profiles.append(prof)
-    pipe = Pipeline([("preprocess", pre), ("model", km)])
+    pipe = Pipeline([("log1p", log_step), ("preprocess", pre), ("model", km)])
     out_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, out_dir / "pipeline.joblib")
     metrics = js({"silhouette": best[1], "davies_bouldin": davies_bouldin_score(Xt[sample], labels[sample]),
                   "inertia": km.inertia_, "k": int(km.n_clusters), "rows": int(len(df)),
                   "silhouette_sample_rows": int(len(sample))})
     schema = F.feature_schema(df, num, cat, None, None)
-    return TrainOutcome(metrics, None, {"k_search": search, "cluster_profiles": profiles}, schema,
-                        {"numeric": {"columns": num, "steps": ["median imputation", "standard scaling"]},
+    return TrainOutcome(metrics, None, {"k_search": search, "k_selection": selection, "log1p_columns": logged,
+                                        "cluster_profiles": profiles}, schema,
+                        {"log1p": {"columns": logged, "rule": f"auto: non-negative and |skew| > {SKEW_FOR_LOG}"},
+                         "numeric": {"columns": num, "steps": ["median imputation", "standard scaling"]},
                          "categorical": {"columns": cat, "steps": ["most-frequent imputation", "one-hot"]}},
                         {"seed": seed, "test_size": 0.0, "note": "unsupervised: fitted on all rows"},
                         [out_dir / "pipeline.joblib"])

@@ -139,6 +139,28 @@ def verify_citations(out: AnswerOut, ev: list[Evidence]) -> tuple[list[Evidence]
     return valid, invalid
 
 
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def attribute(answer_text: str, ev: list[Evidence], min_coverage: float = 0.6) -> list[Evidence]:
+    """Backend attribution for answers that carry no [n] markers (small local models often omit them).
+
+    A block supports the answer only if every number in the answer occurs in that block and at least
+    `min_coverage` of the answer's content terms occur in it. Unsupported answers stay rejected.
+    """
+    terms = _terms(answer_text)
+    numbers = {n.replace(",", "") for n in NUMBER.findall(answer_text)}
+    if not terms:
+        return []
+    out = []
+    for e in ev:
+        block_terms = _terms(e.text)
+        block_numbers = {n.replace(",", "") for n in NUMBER.findall(e.text)}
+        if numbers <= block_numbers and len(terms & block_terms) / len(terms) >= min_coverage:
+            out.append(e)
+    return out
+
+
 def answer(db: Session, p: Principal, question: str, *, document_ids: list[int] | None = None,
            k: int | None = None) -> dict[str, Any]:
     threshold = active_threshold()
@@ -171,6 +193,14 @@ def answer(db: Session, p: Principal, question: str, *, document_ids: list[int] 
                 "provider": provider, "confidence": "low", "reason": "the model reported the context does not answer it"}
     valid, invalid = verify_citations(out, within)
     text = out.answer
+    attributed = False
+    if not valid and not invalid:  # the model cited nothing at all: try backend attribution
+        valid = attribute(text, within)[:3]
+        attributed = bool(valid)
+        if attributed:
+            text = text.rstrip() + " " + "".join(f"[{e.block}]" for e in valid)
+            base["warnings"].append("the model gave no citation markers; sources were attributed by the backend "
+                                    "(every number and most terms of the answer occur in the cited passage)")
     if invalid:
         log.warning("invalid citations removed", extra={"data": {"invalid_blocks": invalid}})
         text = MARKER.sub(lambda mt: "" if int(mt.group(1)) in invalid else mt.group(0), text).strip()
@@ -182,4 +212,5 @@ def answer(db: Session, p: Principal, question: str, *, document_ids: list[int] 
                   "page_number": e.page_number, "chunk_id": e.chunk_id, "chunk_index": e.chunk_index,
                   "similarity": round(1 - e.distance, 4), "quote": e.text[:300]} for e in valid]
     return {**base, "status": "answered", "answer": text, "citations": citations, "mode": mode, "provider": provider,
-            "confidence": out.confidence, "verification": "partial" if invalid else "verified"}
+            "confidence": out.confidence,
+            "verification": "attributed" if attributed else ("partial" if invalid else "verified")}

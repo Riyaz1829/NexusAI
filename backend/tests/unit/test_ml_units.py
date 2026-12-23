@@ -63,6 +63,29 @@ def test_regression_and_kmeans(tmp_path: Path):
     assert sum(p["size"] for p in k.details["cluster_profiles"]) == 120
 
 
+def test_kmeans_does_not_select_an_outlier_split(tmp_path: Path):
+    """Regression (Online Retail RFM): silhouette picked k=2 = {20 extreme customers, everyone else}."""
+    import joblib
+
+    rng = np.random.default_rng(1)
+    n = 600
+    seg = rng.integers(0, 3, n)
+    money = np.exp(rng.normal(5 + 1.5 * seg, 0.35, n))
+    freq = np.exp(rng.normal(0.5 + 0.9 * seg, 0.3, n))
+    money[:6] *= 400  # a handful of whales
+    df = pd.DataFrame({"monetary": money, "frequency": freq})
+    k = T.train_kmeans(df, None, {"k": None, "k_min": 2, "k_max": 6, "log_transform": "auto",
+                                  "min_cluster_share": 0.02}, 0, tmp_path / "k")
+    sizes = [p["size"] for p in k.details["cluster_profiles"]]
+    assert min(sizes) / n >= 0.02, sizes
+    assert set(k.details["log1p_columns"]) == {"monetary", "frequency"}
+    pipe = joblib.load(tmp_path / "k" / "pipeline.joblib")  # the log step is part of the saved pipeline
+    assert len(pipe.predict(df.head(5))) == 5
+    raw = T.train_kmeans(df, None, {"k": None, "k_min": 2, "k_max": 6, "log_transform": "none",
+                                    "min_cluster_share": 0.0}, 0, tmp_path / "raw")
+    assert min(p["size"] for p in raw.details["cluster_profiles"]) < 0.02 * n  # the failure this guards against
+
+
 def test_checksum_detects_tampering(tmp_path: Path):
     f = tmp_path / "pipeline.joblib"
     f.write_bytes(b"abc")

@@ -135,3 +135,27 @@ def test_planner_falls_back_when_llm_down(client, analyst):
     gateway.set_override(Down("ollama", "llama3.2"))
     run = client.post("/api/v1/agents/runs", headers=h, json={"request": "analyse my dataset"}).json()
     assert run["planner"] == "rules" and any("keyword planner used" in n for n in run["plan"]["notes"])
+
+
+def test_guessed_focus_columns_are_ignored_with_warning(client, analyst):
+    h = analyst["headers"]
+    ds = upload_dataset(client, h)
+    from app.agents import specialists as sp
+    from app.agents.tools import ToolContext
+    from app.core.principal import Principal
+    from app.db.session import SessionLocal as SL
+
+    with SL() as db:
+        u = db.get(m.User, analyst["id"])
+        p = Principal(u.id, u.role, u.id, u.email, frozenset({"datasets:read"}), None, "ui")
+        res = sp.data_analyst(ToolContext(db, p, "agent"),
+                              sp.DataParams(dataset_id=ds["id"], focus_columns=["refund_window"]))
+    assert res.facts["overview"]["rows"] == 122
+    assert any("refund_window" in w for w in res.warnings)
+
+
+def test_failed_step_is_named_in_final_answer(client, analyst):
+    h = analyst["headers"]
+    run = client.post("/api/v1/agents/runs", headers=h, json={"request": "analyse dataset 987654"}).json()
+    run = _wait(client, h, run["id"])
+    assert "failed" in run["final_output"]["answer"]

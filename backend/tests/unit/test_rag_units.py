@@ -71,3 +71,34 @@ def test_extractive_answer_requires_overlap():
     assert yes.answerable and yes.cited_blocks == [1]
     no = answer.extractive_answer("Who won the football league?", ev)
     assert not no.answerable
+
+
+def test_concurrent_indexing_jobs_share_one_chroma_client():
+    """Regression: five background jobs creating PersistentClient at once failed with tenant/bindings errors."""
+    import threading
+
+    from app.rag import vectorstore as vs
+    from app.rag.embeddings import get_embedder
+
+    vecs = get_embedder().embed([f"concurrency probe {i}" for i in range(5)])
+    vs.reset_clients()
+    errors: list[BaseException] = []
+    barrier = threading.Barrier(5)
+
+    def job(i: int) -> None:
+        try:
+            barrier.wait()
+            vs.upsert([f"9{i}:1:0"], [vecs[i]], [{"owner_id": 999, "document_id": 900 + i,
+                                                               "index_version": 1}])
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=job, args=(i,)) for i in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors, errors
+    assert len(vs._clients) == 1
+    for i in range(5):
+        vs.delete_document(900 + i)

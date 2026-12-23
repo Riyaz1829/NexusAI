@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import threading
 from functools import lru_cache
 from typing import Protocol
 
@@ -64,9 +65,13 @@ def _build(provider: str, model: str) -> Embedder:
     return SentenceTransformerEmbedder(model)
 
 
+_build_lock = threading.Lock()
+
+
 def get_embedder() -> Embedder:
     s = get_settings()
-    return _build(s.embedding_provider, s.embedding_model)
+    with _build_lock:  # concurrent indexing jobs must not load the model twice at once
+        return _build(s.embedding_provider, s.embedding_model)
 
 
 def active_model_name() -> str:

@@ -264,6 +264,8 @@ def execute(run_id: int, p: Principal, rid: str = "-") -> None:
                 log.exception("agent step crashed")
                 row.status, row.error = "failed", f"{exc.__class__.__name__}: {str(exc)[:300]}"
                 state["step_state"][pos] = "failed"
+            if row.status in ("failed", "timed_out"):
+                state.setdefault("step_errors", {})[str(pos)] = row.error
             row.duration_ms = int((time.perf_counter() - t0) * 1000)
             run.step_count += 1
             state["cursor"] = pos + 1
@@ -282,15 +284,23 @@ def execute(run_id: int, p: Principal, rid: str = "-") -> None:
 
 
 SYNTH = ("Combine the specialist results into a short answer (max 6 sentences) for the user's request. Use ONLY "
-         "the results. Keep every number exactly as written. Say plainly when a result reports missing evidence.")
+         "the results. Keep every number exactly as written. Report each step's finding in its own words; when a "
+         "result has status not_found, say that the documents did not contain the answer. If a step failed, say "
+         "which part could not be completed. Do not describe IDs, links or file formats.")
 
 
 def _final(request: str, results: list[sp.AgentResult], failed: list[int], state: dict[str, Any]) -> dict[str, Any]:
-    deterministic = "\n\n".join(f"{r.title}: {r.summary}" for r in results) or "No results were produced."
+    steps = state.get("steps") or []
+    errors = state.get("step_errors") or {}
+    failed_notes = [f"Step {i + 1} ({steps[i]['agent'] if i < len(steps) else 'step'}) failed: "
+                    f"{errors.get(str(i)) or 'see the run timeline'}" for i in failed]
+    deterministic = "\n\n".join([f"{r.title}: {r.summary}" for r in results] + failed_notes) or "No results were produced."
     answer, by, warnings = deterministic, "rules", []
     llm = get_llm()
     if llm.enabled and len(results) > 1:
-        facts = [{"agent": r.agent, "summary": r.summary, "facts": r.facts} for r in results]
+        facts = [{"agent": r.agent, "summary": r.summary,
+                  "facts": {k: v for k, v in r.facts.items() if k not in ("download", "report_id")}} for r in results]
+        facts += [{"agent": "failed step", "summary": n} for n in failed_notes]
         try:
             text = llm.text(SYNTH, f"Request: {request}\nResults: {str(facts)[:8000]}")
             bad = unverified_numbers(text, facts)

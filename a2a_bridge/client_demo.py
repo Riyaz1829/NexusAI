@@ -14,7 +14,7 @@ import json
 import os
 import sys
 import uuid
-from typing import Any
+from typing import Any, Self
 
 import httpx
 from a2a.client import ClientConfig, ClientFactory
@@ -54,12 +54,12 @@ class NexusA2AClient:
         self.url, self.http = url, httpx.AsyncClient(headers={"X-API-Key": api_key}, timeout=timeout)
         self.client: Any = None
 
-    async def __aenter__(self) -> NexusA2AClient:
+    async def __aenter__(self) -> Self:
         factory = ClientFactory(ClientConfig(httpx_client=self.http, streaming=False))
         self.client = await factory.create_from_url(self.url)
         return self
 
-    async def __aexit__(self, *exc: Any) -> None:
+    async def __aexit__(self, *exc: object) -> None:
         await self.client.close()
         await self.http.aclose()
 

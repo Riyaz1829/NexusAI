@@ -2,14 +2,24 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, make_url
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 
 _engine: Engine | None = None
+
+
+def ensure_sqlite_dir(url: str) -> None:
+    """First run: create the SQLite file's directory (e.g. var/) so SQLite can create the file."""
+    if url.startswith("sqlite"):
+        db_path = make_url(url).database
+        if db_path and db_path != ":memory:":
+            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+
 _SessionLocal: sessionmaker[Session] | None = None
 
 
@@ -17,6 +27,7 @@ def _make_engine(url: str) -> Engine:
     kwargs: dict[str, object] = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
+        ensure_sqlite_dir(url)
     engine = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+import threading
 from typing import Any
 
 from app.core.config import get_settings
@@ -19,23 +19,42 @@ def vector_id(document_id: int, index_version: int, chunk_index: int) -> str:
     return f"{document_id}:{index_version}:{chunk_index}"
 
 
-@lru_cache(maxsize=4)
-def _client(path: str) -> Any:
-    import chromadb
-    from chromadb.config import Settings as ChromaSettings
-
-    return chromadb.PersistentClient(path=path, settings=ChromaSettings(anonymized_telemetry=False))
+# Chroma's client/system initialisation is not thread-safe: concurrent background indexing jobs creating
+# PersistentClient at the same moment fail with "Could not connect to tenant" / RustBindingsAPI errors.
+# One client per path, created and its collections resolved under a lock.
+_lock = threading.Lock()
+_clients: dict[str, Any] = {}
+_collections: dict[tuple[str, str], Any] = {}
 
 
 def client() -> Any:
-    return _client(str(get_settings().path("chroma")))
+    path = str(get_settings().path("chroma"))
+    with _lock:
+        if path not in _clients:
+            import chromadb
+            from chromadb.config import Settings as ChromaSettings
+
+            _clients[path] = chromadb.PersistentClient(path=path, settings=ChromaSettings(anonymized_telemetry=False))
+        return _clients[path]
 
 
 def collection(model: str | None = None) -> Any:
     name = collection_name(model)
-    return client().get_or_create_collection(name=name, metadata={"hnsw:space": "cosine",
-                                                                  "embedding_model": model or active_model_name()},
-                                             embedding_function=None)
+    c = client()
+    key = (str(get_settings().path("chroma")), name)
+    with _lock:
+        if key not in _collections:
+            _collections[key] = c.get_or_create_collection(
+                name=name, metadata={"hnsw:space": "cosine", "embedding_model": model or active_model_name()},
+                embedding_function=None)
+        return _collections[key]
+
+
+def reset_clients() -> None:
+    """Tests: forget cached clients after the data directory changes."""
+    with _lock:
+        _clients.clear()
+        _collections.clear()
 
 
 def upsert(ids: list[str], embeddings: list[list[float]], metadatas: list[dict[str, Any]], batch: int = 128) -> None:

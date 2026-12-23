@@ -84,7 +84,7 @@ def dataset_report(db: Session, p: Principal, dataset_id: int) -> ReportDoc:
                                  f"{st['missing_cells_pct']}%. Duplicate rows: {st['duplicate_rows']:,}."])]
     cols = prof.columns
     secs.append(Section("Columns", table=(["Column", "Type", "Missing %", "Unique"],
-                                          [[c["name"], c["kind"], c["missing_pct"], c["unique"]] for c in cols[:40]])))
+                                          [[c["name"], c["kind"], f"{c['missing_pct']:.2f}", c["unique"]] for c in cols[:40]])))
     miss = sorted([c for c in cols if c["missing_pct"] > 0], key=lambda c: -c["missing_pct"])[:12]
     if miss:
         secs.append(Section("Missing values", chart_png=bar_png([c["name"] for c in miss],
@@ -176,12 +176,25 @@ def agent_report(title: str, request: str, results: list[dict[str, Any]], run_id
 
 
 # rendering -----------------------------------------------------------------
+def source_label(src: dict[str, Any]) -> str:
+    """Readable provenance line, e.g. 'dataset #1, version 1, sha256 377de4a4f08f...'."""
+    parts = [f"{src.get('type', 'source')} #{src.get('id', '?')}"]
+    for key in ("version", "page", "chunk_id"):
+        if src.get(key) is not None:
+            parts.append(f"{key.replace('_', ' ')} {src[key]}")
+    for key in ("sha256", "artifact_sha256"):
+        if src.get(key):
+            parts.append(f"{key.replace('_', ' ')} {str(src[key])[:16]}...")
+    return ", ".join(parts)
+
+
 def to_markdown(doc: ReportDoc) -> str:
     lines = [f"# {doc.title}", "", f"_Generated {datetime.now(UTC):%Y-%m-%d %H:%M UTC} by NexusAI._", "",
              f"**Summary.** {doc.summary}", ""]
     for s in doc.sections:
         lines += [f"## {s.heading}", ""]
-        lines += [*s.paragraphs, ""] if s.paragraphs else []
+        for para in s.paragraphs:
+            lines += [para, ""]
         if s.table:
             head, rows = s.table
             lines.append("| " + " | ".join(head) + " |")
@@ -192,7 +205,7 @@ def to_markdown(doc: ReportDoc) -> str:
             lines += [f"![{s.chart_caption or s.heading}](data:image/png;base64,"
                       f"{base64.b64encode(s.chart_png).decode()})", ""]
     if doc.sources:
-        lines += ["## Sources", ""] + [f"- {src}" for src in doc.sources] + [""]
+        lines += ["## Sources", ""] + [f"- {source_label(src)}" for src in doc.sources] + [""]
     return "\n".join(lines)
 
 
@@ -239,7 +252,7 @@ def to_pdf(doc: ReportDoc, path: Path) -> None:
     if doc.sources:
         story.append(Paragraph("Sources", h2))
         for src in doc.sources:
-            story.append(Paragraph(escape(str(src)), small))
+            story.append(Paragraph(escape(source_label(src)), small))
     SimpleDocTemplate(str(path), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm,
                       bottomMargin=16 * mm, title=doc.title, author="NexusAI").build(story)
 
