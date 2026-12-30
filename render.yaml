@@ -1,0 +1,53 @@
+# Render Blueprint for the NexusAI API and its PostgreSQL database.
+# Review docs/DEPLOYMENT.md before applying it: the plans below are PAID (the API needs about 600 MB of RAM and a
+# persistent disk, which free instances do not offer). Nothing here contains a secret; values marked
+# `sync: false` are entered in the Render dashboard when the Blueprint is created.
+databases:
+  - name: nexusai-db
+    databaseName: nexus
+    user: nexus
+    plan: 0.1c-256mb          # smallest paid plan; `free` expires after 30 days and has no backups
+    postgresMajorVersion: '17' # same major version the migrations were verified on
+    region: oregon
+
+services:
+  - type: web
+    name: nexusai-api
+    runtime: docker
+    region: oregon            # keep the API and the database in the same region
+    plan: 1c-2g               # measured ~605 MB resident after embeddings, training and an agent run
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    disk:
+      name: nexusai-data
+      mountPath: /data        # NEXUS_DATA_DIR in the image: uploads, Chroma vectors, models, reports
+      sizeGB: 5
+    envVars:
+      - key: NEXUS_ENV
+        value: production
+      - key: NEXUS_SECRET_KEY
+        generateValue: true
+      - key: NEXUS_API_KEY_PEPPER
+        generateValue: true   # never change it after keys exist: every stored API key hash depends on it
+      - key: NEXUS_DATABASE_URL
+        fromDatabase:
+          name: nexusai-db
+          property: connectionString   # postgresql://...; the app switches it to the psycopg 3 driver
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"            # trust Render's proxy for client IPs (rate limits, audit)
+      - key: NEXUS_CORS_ORIGINS
+        sync: false           # your Vercel production URL, e.g. https://nexusai.vercel.app
+      - key: NEXUS_PUBLIC_APP_URL
+        sync: false           # the same Vercel URL; used in password reset links
+      - key: NEXUS_LLM_PROVIDER
+        value: anthropic      # Ollama on your laptop is not reachable from Render; `rules` runs with no LLM
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: NEXUS_MAIL_BACKEND
+        value: disabled       # set to smtp with the NEXUS_SMTP_* variables to turn password reset on
+      - key: NEXUS_BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: NEXUS_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

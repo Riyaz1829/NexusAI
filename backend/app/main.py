@@ -51,19 +51,33 @@ def run_migrations() -> None:
     command.upgrade(cfg, "head")
 
 
+def check_data_dir() -> None:
+    """Fail at startup, with a clear message, if uploads, vectors and models cannot be written."""
+    s = get_settings()
+    try:
+        probe = s.path() / ".write-check"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+    except OSError as exc:
+        raise RuntimeError(f"NEXUS_DATA_DIR ({s.data_dir}) is not writable: {exc}. On Render, mount the disk at "
+                           "this path; the container runs as uid 10001.") from exc
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from app.services import documents, maintenance
 
     s = get_settings()
+    if s.is_insecure_default and s.env == "production":
+        raise RuntimeError("refusing to start in production with default secrets "
+                           "(set NEXUS_SECRET_KEY and NEXUS_API_KEY_PEPPER)")
+    check_data_dir()
     if s.env != "test":
         run_migrations()
     maintenance.bootstrap_admin()
     recovered = documents.recover_interrupted()
     jobs = maintenance.recover_interrupted_jobs()
     purged = maintenance.purge_retention()
-    if s.is_insecure_default and s.env == "production":
-        raise RuntimeError("refusing to start in production with default secrets")
     log.info("startup complete", extra={"data": {"recovered_documents": recovered, "interrupted_jobs": jobs, "retention": purged,
                                                  "llm": s.llm_provider, "embeddings": s.embedding_provider}})
     yield

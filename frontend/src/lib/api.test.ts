@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api, errorMessage, setToken, setUnauthorizedHandler } from './api'
+import { ApiError, api, apiBase, errorMessage, setToken, setUnauthorizedHandler } from './api'
 import { mockApi } from '../test/utils'
 
 afterEach(() => {
@@ -49,5 +49,18 @@ describe('errorMessage()', () => {
   })
   it('explains rate limiting', () => {
     expect(errorMessage(new ApiError(429, 'rate_limited', 'x'))).toMatch(/too many requests/i)
+  })
+})
+
+describe('apiBase()', () => {
+  it('stays same-origin when VITE_API_URL is unset (Vite proxy, Docker nginx)', () => {
+    expect(apiBase(undefined)).toBe('/api/v1')
+    expect(apiBase('')).toBe('/api/v1')
+  })
+
+  it('points at another origin for split hosting and tolerates common variants', () => {
+    expect(apiBase('https://nexusai-api.onrender.com')).toBe('https://nexusai-api.onrender.com/api/v1')
+    expect(apiBase('https://nexusai-api.onrender.com/')).toBe('https://nexusai-api.onrender.com/api/v1')
+    expect(apiBase(' https://nexusai-api.onrender.com/api/v1/ ')).toBe('https://nexusai-api.onrender.com/api/v1')
   })
 })

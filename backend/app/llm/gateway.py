@@ -64,8 +64,10 @@ class LLM:
                 raise LLMUnavailable("ANTHROPIC_API_KEY is not set")
             from langchain_anthropic import ChatAnthropic
 
+            # No temperature: current Claude models reject non-default sampling values (a 400).
             return ChatAnthropic(  # type: ignore[call-arg]
-                model=s.anthropic_model, temperature=0, timeout=s.llm_timeout_seconds, max_retries=1)
+                model=s.anthropic_model, max_tokens=s.anthropic_max_tokens, timeout=s.llm_timeout_seconds,
+                max_retries=1)
         raise LLMUnavailable("no LLM provider configured (rules mode)")
 
     def _record(self, start: float, ok: bool, err: str | None = None) -> None:
@@ -75,7 +77,13 @@ class LLM:
         """Return a validated instance of `schema` or raise LLMUnavailable."""
         start = time.perf_counter()
         try:
-            model = self.chat_model().with_structured_output(schema)
+            # Anthropic: JSON-schema structured output instead of a forced tool call (forced tool_choice is
+            # refused by several current models and conflicts with thinking).
+            chat = self.chat_model()
+            if self.provider == "anthropic":
+                model = chat.with_structured_output(schema, method="json_schema")
+            else:  # Ollama keeps its library default
+                model = chat.with_structured_output(schema)
             out = model.invoke([("system", system), ("human", user)])
             if isinstance(out, dict):
                 out = schema.model_validate(out)

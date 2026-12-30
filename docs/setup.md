@@ -86,13 +86,14 @@ All variables use the `NEXUS_` prefix and are read from `.env` at the repository
 | `SECRET_KEY` | insecure dev value | JWT signing key (HS256) |
 | `API_KEY_PEPPER` | insecure dev value | HMAC key for stored API-key hashes. Changing it invalidates every key |
 | `ACCESS_TOKEN_MINUTES` | 60 | JWT lifetime |
-| `DATABASE_URL` | `sqlite:///./var/nexus.sqlite3` | SQLAlchemy URL; `postgresql+psycopg://...` for PostgreSQL |
+| `DATABASE_URL` | `sqlite:///./var/nexus.sqlite3` | SQLAlchemy URL; `postgresql+psycopg://...` for PostgreSQL (`postgres://` and `postgresql://`, as hosts like Render give them, are converted) |
 | `DATA_DIR` | `./var` | uploads, Chroma, models, reports |
 | `MAX_UPLOAD_MB` | 20 | per-file upload limit |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list or comma-separated |
 | `LLM_PROVIDER` | `ollama` | `ollama`, `anthropic` or `rules` (no LLM, deterministic, labelled) |
 | `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | `http://localhost:11434` / `llama3.2` | |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | needs `ANTHROPIC_API_KEY`; implemented, **not verified** against the live API |
+| `ANTHROPIC_MAX_TOKENS` | 16000 | output cap per Anthropic call (requests send no sampling parameters) |
 | `LLM_TIMEOUT_SECONDS` | 120 | |
 | `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` | `sentence-transformers` / `all-MiniLM-L6-v2` | `hashing` is for tests only |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` / `RAG_TOP_K` | 800 / 120 / 5 | a calibration applies only to the model and chunking it was measured with |
@@ -112,7 +113,9 @@ All variables use the `NEXUS_` prefix and are read from `.env` at the repository
 | `PASSWORD_RESET_MINUTES` | 30 | reset link lifetime |
 | `POSTGRES_PASSWORD` | none | Docker Compose only |
 
-Others: `ANTHROPIC_API_KEY` (no prefix). For the protocol servers: `NEXUS_API_URL`, `NEXUS_API_KEY` (MCP);
+Others: `ANTHROPIC_API_KEY` (no prefix). In the backend image: `PORT` (bind port, default 8000; Render sets it) and
+`FORWARDED_ALLOW_IPS` (proxies trusted for client IPs, read by uvicorn). Frontend build: `VITE_API_URL` (API origin
+when it differs from the page's; see [DEPLOYMENT.md](DEPLOYMENT.md)). For the protocol servers: `NEXUS_API_URL`, `NEXUS_API_KEY` (MCP);
 `NEXUS_BACKEND_URL`, `NEXUS_A2A_HOST`, `NEXUS_A2A_PORT`, `NEXUS_A2A_PUBLIC_URL`, `NEXUS_A2A_RUN_DEADLINE` (A2A).
 
 ## Password reset in development

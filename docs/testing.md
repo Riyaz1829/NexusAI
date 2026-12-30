@@ -35,10 +35,10 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 
 | Check | Result |
 |---|---|
-| pytest | 106 passed |
+| pytest | 114 passed |
 | coverage (pytest-cov, lines) | 90% overall; lowest: `llm/gateway.py` 59% (the Ollama and Anthropic paths run only in the real-LLM scripts), `agents/specialists.py` 68%, `services/accounts.py` 77% |
 | ruff / mypy | clean / no issues in 65 files |
-| Vitest | 28 passed |
+| Vitest | 30 passed |
 | oxlint | 0 errors, 12 warnings (React `set-state-in-effect` and `only-export-components` hints) |
 | `npm run build` | succeeds; the largest chunk is the charting library (about 126 kB gzip) |
 | smoke test | passed on SQLite + Ollama, and on PostgreSQL in Docker through nginx |

@@ -1,6 +1,15 @@
 /** Typed fetch wrapper for the NexusAI REST API (/api/v1). The JWT lives in sessionStorage only. */
 
-const BASE = '/api/v1'
+/**
+ * Where the API lives. Unset (local dev with the Vite proxy, Docker with nginx): same origin, `/api/v1`.
+ * Set VITE_API_URL at build time when the API is on another origin, e.g. `https://nexusai-api.onrender.com`
+ * (a trailing slash or `/api/v1` suffix is tolerated).
+ */
+export function apiBase(origin: string | undefined = import.meta.env.VITE_API_URL): string {
+  const root = (origin ?? '').trim().replace(/\/+$/, '').replace(/\/api\/v1$/, '')
+  return `${root}/api/v1`
+}
+const BASE = apiBase()
 const TOKEN_KEY = 'nexus.token'
 
 export class ApiError extends Error {

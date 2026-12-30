@@ -195,9 +195,9 @@ done.
 
 | Suite | Result |
 |---|---|
-| Backend pytest (unit, integration, MCP and A2A protocol) | 106 passed; 90% line coverage |
+| Backend pytest (unit, integration, MCP and A2A protocol) | 114 passed; 90% line coverage |
 | ruff and mypy | clean (mypy: 65 files) |
-| Frontend: Vitest, typecheck, oxlint, build | 28 passed; typecheck clean; 0 lint errors (12 warnings); build succeeded |
+| Frontend: Vitest, typecheck, oxlint, build | 30 passed; typecheck clean; 0 lint errors (12 warnings); build succeeded |
 | API smoke test, 15 checks | passed on SQLite and on PostgreSQL through nginx |
 | Browser flows (Playwright with Edge, recorded) | 4 of 4 passed: upload, train from the form, agent approval, cited question |
 | UI check | 8 pages at 1440px and 390px wide, plus 4 detail views: no console errors, no 5xx responses |

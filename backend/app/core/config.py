@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.2"
     anthropic_model: str = "claude-haiku-5-5"
+    # Non-streaming calls: keep max_tokens moderate (the client default is far larger and risks request timeouts).
+    anthropic_max_tokens: int = 16000
     llm_timeout_seconds: float = 120.0
 
     # Embeddings / RAG
@@ -100,6 +102,16 @@ class Settings(BaseSettings):
                 raise ValueError(f"NEXUS_BOOTSTRAP_ADMIN_EMAIL is not a valid email: {exc}") from None
         return v
 
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        # Hosted Postgres (Render, Heroku-style) hands out postgres:// or postgresql:// URLs; without a driver
+        # suffix SQLAlchemy would look for psycopg2, which is not installed. psycopg 3 is.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
@@ -121,7 +133,7 @@ class Settings(BaseSettings):
 
     @property
     def is_insecure_default(self) -> bool:
-        return "dev-insecure" in self.secret_key.get_secret_value()
+        return any("dev-insecure" in v.get_secret_value() for v in (self.secret_key, self.api_key_pepper))
 
 
 @lru_cache

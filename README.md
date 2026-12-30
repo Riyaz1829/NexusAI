@@ -90,9 +90,9 @@ These come from the sample data and a single run each. The full tables and cavea
 
 | Suite | Command | Last result |
 |---|---|---|
-| Backend (unit, integration, MCP and A2A protocol) | `cd backend && ../.venv/Scripts/python -m pytest` | 106 passed, 90% line coverage |
+| Backend (unit, integration, MCP and A2A protocol) | `cd backend && ../.venv/Scripts/python -m pytest` | 114 passed, 90% line coverage |
 | Backend static checks | `ruff check backend/app backend/tests a2a_bridge mcp_server scripts` and `cd backend && mypy app` | clean |
-| Frontend | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` | 28 passed; lint warnings only |
+| Frontend | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` | 30 passed; lint warnings only |
 | API smoke test (any running backend) | `python scripts/smoke_api.py --base http://127.0.0.1:8000` | passed on SQLite and on PostgreSQL (Docker) |
 | Browser flows (Playwright with Edge, recorded) | `python scripts/ui_flows.py` | upload, train from the form, agent approval in the UI, cited question: passed, no console errors |
 | UI check (Playwright with Edge) | `python scripts/ui_check.py` | 8 pages at 1440px and 390px plus sign-in, and 4 detail views: no console errors, no 5xx |
@@ -105,7 +105,7 @@ GitHub yet**, because this repository has no remote; its steps were run locally.
 [Architecture](docs/architecture.md) · [Setup and configuration](docs/setup.md) · [REST API](docs/api.md) ·
 [MCP and A2A](docs/protocols.md) · [Evaluation](docs/evaluation.md) · [Security](docs/security.md) ·
 [Testing](docs/testing.md) · [Phase 1 requirements](docs/01-requirements-and-architecture.md) ·
-[Progress](docs/PROGRESS.md) · [Delivery report](docs/DELIVERY_REPORT.md)
+[Progress](docs/PROGRESS.md) · [Delivery report](docs/DELIVERY_REPORT.md) · [Deployment (Render + Vercel)](docs/DEPLOYMENT.md)
 
 ## Known limitations
 

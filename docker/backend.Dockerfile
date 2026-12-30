@@ -20,7 +20,11 @@ RUN useradd --create-home --uid 10001 nexus && mkdir -p /data && chown nexus:nex
 USER nexus
 WORKDIR /app/backend
 ENV NEXUS_DATA_DIR=/data PYTHONPATH=/app HF_HUB_OFFLINE=1
+# PORT: Render sets it (10000); Docker Compose leaves it unset, so 8000.
+# FORWARDED_ALLOW_IPS: which proxies may set X-Forwarded-For (uvicorn reads it). Behind Render's proxy set it
+# to "*" so rate limits and audit logs see client IPs; the default trusts only localhost.
+ENV PORT=8000
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health').status==200 else 1)"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+  CMD python -c "import os,urllib.request,sys; sys.exit(0 if urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\",\"8000\")}/api/v1/health').status==200 else 1)"
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\" --proxy-headers"]

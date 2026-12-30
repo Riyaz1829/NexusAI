@@ -27,7 +27,10 @@ class MailNotConfigured(Exception):
 
 def enabled() -> bool:
     s = get_settings()
-    return s.mail_backend == "file" or (s.mail_backend == "smtp" and bool(s.smtp_host))
+    if s.mail_backend == "file":
+        # Nobody reads a server's outbox folder in production, so reset would fail silently: report it as off.
+        return s.env != "production"
+    return s.mail_backend == "smtp" and bool(s.smtp_host)
 
 
 def build(to: str, subject: str, body: str) -> EmailMessage:
