@@ -104,10 +104,22 @@ All variables use the `NEXUS_` prefix and are read from `.env` at the repository
 | `RATE_LOGIN` / `RATE_UPLOAD` / `RATE_LLM` / `RATE_DEFAULT` | 10 / 30 / 30 / 300 per minute | per principal or IP, in memory |
 | `RETENTION_AUDIT_DAYS` / `RETENTION_PAYLOAD_DAYS` / `RETENTION_IP_DAYS` | 90 / 30 / 30 | purged at startup and from Admin → Maintenance |
 | `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` | unset | first admin; the email must be deliverable-format (`.local` is rejected at startup) |
+| `RATE_PASSWORD_RESET` / `PASSWORD_RESET_PER_EMAIL` | 5 per minute / 3 | reset requests per IP; reset emails per address in any 15 minutes |
+| `MAIL_BACKEND` | `file` | `file` writes reset emails to `<DATA_DIR>/mail_outbox/*.eml` (development); `smtp` sends them; `disabled` turns self-service reset off |
+| `MAIL_FROM` | `NexusAI <no-reply@localhost>` | sender address |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` / `SMTP_STARTTLS` | unset / 587 / unset / unset / true | used when `MAIL_BACKEND=smtp` |
+| `PUBLIC_APP_URL` | `http://localhost:5173` | base of the link in reset emails (`http://localhost:8080` in Docker Compose) |
+| `PASSWORD_RESET_MINUTES` | 30 | reset link lifetime |
 | `POSTGRES_PASSWORD` | none | Docker Compose only |
 
 Others: `ANTHROPIC_API_KEY` (no prefix). For the protocol servers: `NEXUS_API_URL`, `NEXUS_API_KEY` (MCP);
 `NEXUS_BACKEND_URL`, `NEXUS_A2A_HOST`, `NEXUS_A2A_PORT`, `NEXUS_A2A_PUBLIC_URL`, `NEXUS_A2A_RUN_DEADLINE` (A2A).
+
+## Password reset in development
+
+With the default `MAIL_BACKEND=file`, "Forgot password?" writes the email to `var/mail_outbox/` instead of sending
+it. Open the newest `.eml` file in a text editor or mail client and follow the link. The folder is inside the
+git-ignored data directory. Use `smtp` (or `disabled`) anywhere real users sign in.
 
 ## Recalibrating RAG on your documents
 

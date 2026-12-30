@@ -7,7 +7,7 @@ import { ToastProvider } from './components/ui/Toast'
 import { TopNav } from './components/TopNav'
 import { LoadingBlock } from './components/ui/Feedback'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { LoginPage, RegisterPage } from './pages/Auth'
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/Auth'
 
 const Overview = lazy(() => import('./pages/Overview'))
 const DataPage = lazy(() => import('./pages/Data'))
@@ -66,6 +66,8 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<RequireAuth><Shell /></RequireAuth>}>
         <Route index element={<Overview />} />
         <Route path="data" element={<DataPage />} />

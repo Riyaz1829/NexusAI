@@ -9,6 +9,7 @@ that matters. Phase-by-phase status is in [PROGRESS.md](PROGRESS.md).
 | Component | Classification |
 |---|---|
 | Authentication, roles, scoped API keys, rate limits, audit | IMPLEMENTED AND TESTED |
+| Password reset by email, show/hide password | IMPLEMENTED AND TESTED (file outbox; SMTP delivery not tested against a real mail server) |
 | Data Intelligence (upload, profile, clean, versions, charts, grounded summary) | IMPLEMENTED AND TESTED |
 | RAG document assistant | IMPLEMENTED AND TESTED |
 | ML Studio (scikit-learn, PyTorch MLP, registry, prediction, comparison) | IMPLEMENTED AND TESTED |
@@ -44,7 +45,7 @@ See [architecture.md](architecture.md), including the table of differences from 
 
 ```
 backend/app/      api/routers, core (config, security), db (models), services, data, rag, ml, agents, llm, schemas
-backend/alembic/  migration 0001 (19 entities)
+backend/alembic/  migrations 0001 (19 entities) and 0002 (password reset)
 backend/tests/    unit/, integration/, protocol/ (MCP and A2A over real subprocesses)
 frontend/src/     pages/, components/ (TopNav, charts, ui), lib/ (api, format), config/profile.ts, test/
 mcp_server/       MCP server (stdio and Streamable HTTP) and client demo
@@ -59,7 +60,7 @@ docs/             this report, PROGRESS, architecture, setup, api, protocols, ev
 
 ## 3. Backend modules
 
-The API has 71 operations in 17 groups ([api.md](api.md), generated from the code):
+The API has 73 operations in 17 groups ([api.md](api.md), generated from the code):
 
 - authentication;
 - users and admin;
@@ -100,10 +101,12 @@ interrupted. Runs waiting for approval are kept.
 
 ## 5. Database and migrations
 
-The database has 19 entities. Alembic migration `0001` creates 20 tables, the extra one being `alembic_version`.
+The database has the 19 planned entities plus password reset tokens (added 2026-12-30). Migration `0001` creates the
+19 entity tables and `alembic_version`; `0002` adds `password_reset_tokens` and `users.password_changed_at`.
 
-The migration was verified on PostgreSQL 17 in Docker and on a scratch PostgreSQL database by running upgrade,
-downgrade and upgrade again; each step exited with code 0. SQLite is used in development and in the tests.
+Migration 0001 was verified on PostgreSQL 17 in Docker and on a scratch PostgreSQL database by running upgrade,
+downgrade and upgrade again; each step exited with code 0. SQLite is used in development and in the tests. Migration 0002 was verified the same way on SQLite and on
+a throwaway PostgreSQL 17 container, and `alembic check` finds no drift between the models and the migrations.
 
 ## 6. ML models
 
@@ -192,9 +195,9 @@ done.
 
 | Suite | Result |
 |---|---|
-| Backend pytest (unit, integration, MCP and A2A protocol) | 100 passed; 90% line coverage |
+| Backend pytest (unit, integration, MCP and A2A protocol) | 106 passed; 90% line coverage |
 | ruff and mypy | clean (mypy: 65 files) |
-| Frontend: Vitest, typecheck, oxlint, build | 22 passed; typecheck clean; 0 lint errors (12 warnings); build succeeded |
+| Frontend: Vitest, typecheck, oxlint, build | 28 passed; typecheck clean; 0 lint errors (12 warnings); build succeeded |
 | API smoke test, 15 checks | passed on SQLite and on PostgreSQL through nginx |
 | Browser flows (Playwright with Edge, recorded) | 4 of 4 passed: upload, train from the form, agent approval, cited question |
 | UI check | 8 pages at 1440px and 390px wide, plus 4 detail views: no console errors, no 5xx responses |

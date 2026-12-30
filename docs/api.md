@@ -67,7 +67,9 @@ Errors use one envelope: `{"error": {"code", "message", "details", "request_id"}
 | `GET` | `/api/v1/auth/me` | signed in | me |
 | `GET` | `/api/v1/auth/me/permissions` | signed in | permissions |
 | `PATCH` | `/api/v1/auth/me` | user session only (no API key) | update me |
-| `POST` | `/api/v1/auth/change-password` | user session only (no API key) | change password |
+| `POST` | `/api/v1/auth/change-password` | user session only (no API key) | Changes the password and ends every other session. Returns a new token for this one. |
+| `POST` | `/api/v1/auth/forgot-password` | public | Always the same answer, so it cannot be used to find out which addresses have accounts. |
+| `POST` | `/api/v1/auth/reset-password` | public | reset password |
 
 ## chat
 

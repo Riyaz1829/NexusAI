@@ -47,6 +47,7 @@ def create_access_token(user_id: int, role: str) -> tuple[str, int]:
         "sub": str(user_id),
         "role": role,
         "iat": int(now.timestamp()),
+        "iat_ms": int(now.timestamp() * 1000),  # finer than `iat`, so a password change can end older sessions
         "exp": int(exp.timestamp()),
         "jti": str(uuid.uuid4()),
         "typ": "access",

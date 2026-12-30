@@ -64,6 +64,22 @@ class Settings(BaseSettings):
     rate_llm: str = "30/minute"
     rate_default: str = "300/minute"
 
+    rate_password_reset: str = "5/minute"
+    # At most this many reset emails per address in any 15 minutes (extra requests are silently ignored).
+    password_reset_per_email: int = 3
+
+    # Password reset email. "file" writes .eml files to <data_dir>/mail_outbox (development);
+    # "smtp" sends through the server below; "disabled" turns self-service reset off.
+    mail_backend: Literal["file", "smtp", "disabled"] = "file"
+    mail_from: str = "NexusAI <no-reply@localhost>"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
+    public_app_url: str = "http://localhost:5173"  # base of the link in reset emails
+    password_reset_minutes: int = 30
+
     # Retention (days)
     retention_audit_days: int = 90
     retention_payload_days: int = 30

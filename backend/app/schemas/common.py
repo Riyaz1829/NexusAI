@@ -44,6 +44,15 @@ class ProfileIn(BaseModel):
     full_name: str = Field(max_length=200)
 
 
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=10, max_length=72)
+
+
 class PasswordChangeIn(BaseModel):
     current_password: str = Field(max_length=72)
     new_password: str = Field(min_length=10, max_length=72)

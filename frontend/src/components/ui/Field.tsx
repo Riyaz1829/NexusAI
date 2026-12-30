@@ -1,12 +1,15 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 
 const control =
   'w-full rounded-[var(--radius-md)] border bg-sheet px-3 text-sm text-ink placeholder:text-ink-3 ' +
   'transition-[border-color,box-shadow] duration-150 outline-none ' +
   'focus:border-petrol focus:shadow-[0_0_0_3px_var(--color-petrol-wash)] disabled:bg-wash disabled:text-ink-3'
 
-export function Field({ label, hint, error, children, id, required }: {
+export function Field({ label, hint, error, children, id, required, aside }: {
   label: string
+  /** Shown at the right of the label row, e.g. a "Forgot password?" link. */
+  aside?: ReactNode
   hint?: ReactNode
   error?: string | null
   children: (props: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) => ReactNode
@@ -18,10 +21,13 @@ export function Field({ label, hint, error, children, id, required }: {
   const desc = error ? `${fid}-err` : hint ? `${fid}-hint` : undefined
   return (
     <div className="space-y-1.5">
-      <label htmlFor={fid} className="block text-[13px] font-medium text-ink-2">
-        {label}
-        {required && <span className="text-bad"> *</span>}
-      </label>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={fid} className="block text-[13px] font-medium text-ink-2">
+          {label}
+          {required && <span className="text-bad"> *</span>}
+        </label>
+        {aside}
+      </div>
       {children({ id: fid, 'aria-invalid': error ? true : undefined, 'aria-describedby': desc })}
       {error ? (
         <p id={`${fid}-err`} className="text-[12px] text-bad">
@@ -38,6 +44,24 @@ export function Field({ label, hint, error, children, id, required }: {
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className = '', ...p }, ref) {
   return <input ref={ref} className={`${control} h-9 ${p['aria-invalid'] ? 'border-bad' : 'border-rule-strong'} ${className}`} {...p} />
+})
+
+/** Password input with a show/hide toggle. The toggle is a real button, so it works from the keyboard. */
+export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>>(function PasswordInput({ className = '', ...p }, ref) {
+  const [visible, setVisible] = useState(false)
+  const Icon = visible ? EyeOff : Eye
+  return (
+    <div className="relative">
+      <Input ref={ref} {...p} type={visible ? 'text' : 'password'} className={`pr-10 ${className}`}
+        autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+      <button type="button" onClick={() => setVisible((v) => !v)} disabled={p.disabled}
+        aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} aria-controls={p.id}
+        title={visible ? 'Hide password' : 'Show password'}
+        className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-[var(--radius-md)] text-ink-3 transition-colors duration-150 hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-petrol disabled:cursor-not-allowed disabled:opacity-50">
+        <Icon size={16} aria-hidden />
+      </button>
+    </div>
+  )
 })
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className = '', ...p }, ref) {

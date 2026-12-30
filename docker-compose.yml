@@ -31,6 +31,7 @@ services:
       NEXUS_DATA_DIR: /data
       NEXUS_OLLAMA_BASE_URL: ${NEXUS_DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
       NEXUS_CORS_ORIGINS: '["http://localhost:8080"]'
+      NEXUS_PUBLIC_APP_URL: ${NEXUS_PUBLIC_APP_URL_DOCKER:-http://localhost:8080}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

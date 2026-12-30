@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, KeyRound, RotateCw, ShieldOff } from 'lucide-react'
-import { api, errorMessage } from '../lib/api'
+import { api, errorMessage, setToken } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { ago, date, parseTs } from '../lib/format'
-import type { ApiKey } from '../lib/types'
+import type { ApiKey, TokenOut } from '../lib/types'
 import { PageHeader, SectionTitle } from '../components/ui/Page'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog, Dialog } from '../components/ui/Dialog'
 import { EmptyState, ErrorState, LoadingBlock, Notice, Status, Tag } from '../components/ui/Feedback'
-import { Checkbox, Field, Input } from '../components/ui/Field'
+import { Checkbox, Field, Input, PasswordInput } from '../components/ui/Field'
 import { useToast } from '../components/ui/Toast'
 
 export default function ProfilePage() {
@@ -49,8 +49,9 @@ function PasswordForm() {
   const [f, setF] = useState({ current: '', next: '', confirm: '' })
   const [err, setErr] = useState<Record<string, string>>({})
   const change = useMutation({
-    mutationFn: () => api('/auth/change-password', { body: { current_password: f.current, new_password: f.next } }),
-    onSuccess: () => { setF({ current: '', next: '', confirm: '' }); toast({ tone: 'success', title: 'Password changed' }) },
+    mutationFn: () => api<TokenOut>('/auth/change-password', { body: { current_password: f.current, new_password: f.next } }),
+    // The server ends every older session and returns a new token for this one.
+    onSuccess: (t) => { setToken(t.access_token); setF({ current: '', next: '', confirm: '' }); toast({ tone: 'success', title: 'Password changed', body: 'Other signed-in sessions have been ended.' }) },
     onError: (e) => setErr({ form: errorMessage(e) }),
   })
   const submit = () => {
@@ -64,10 +65,10 @@ function PasswordForm() {
   return (
     <section aria-labelledby="pw-h" className="space-y-4">
       <SectionTitle id="pw-h">Password</SectionTitle>
-      <Field label="Current password" error={err.current}>{(p) => <Input {...p} type="password" autoComplete="current-password" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} />}</Field>
+      <Field label="Current password" error={err.current}>{(p) => <PasswordInput {...p} autoComplete="current-password" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} />}</Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="New password" error={err.next}>{(p) => <Input {...p} type="password" autoComplete="new-password" value={f.next} onChange={(e) => setF({ ...f, next: e.target.value })} />}</Field>
-        <Field label="Confirm" error={err.confirm}>{(p) => <Input {...p} type="password" autoComplete="new-password" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} />}</Field>
+        <Field label="New password" error={err.next}>{(p) => <PasswordInput {...p} autoComplete="new-password" value={f.next} onChange={(e) => setF({ ...f, next: e.target.value })} />}</Field>
+        <Field label="Confirm" error={err.confirm}>{(p) => <PasswordInput {...p} autoComplete="new-password" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} />}</Field>
       </div>
       {err.form && <Notice tone="bad">{err.form}</Notice>}
       <Button onClick={submit} loading={change.isPending}>Change password</Button>

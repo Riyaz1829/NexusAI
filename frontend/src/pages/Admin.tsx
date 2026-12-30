@@ -9,7 +9,7 @@ import { PageHeader } from '../components/ui/Page'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog, Dialog } from '../components/ui/Dialog'
 import { ErrorState, LoadingBlock, Notice, Status, Tag } from '../components/ui/Feedback'
-import { Field, Input, Select } from '../components/ui/Field'
+import { Field, Input, PasswordInput, Select } from '../components/ui/Field'
 import { Tabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 
@@ -99,7 +99,7 @@ function CreateUser({ analysts, onClose }: { analysts: User[]; onClose: () => vo
       <div className="space-y-4">
         <Field label="Email" error={err.email}>{(p) => <Input {...p} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />}</Field>
         <Field label="Full name">{(p) => <Input {...p} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />}</Field>
-        <Field label="Initial password" error={err.password} hint="Share it securely; the user should change it">{(p) => <Input {...p} type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />}</Field>
+        <Field label="Initial password" error={err.password} hint="Share it securely; the user should change it">{(p) => <PasswordInput {...p} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />}</Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Role">{(p) => <Select {...p} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}><option>analyst</option><option>viewer</option><option>admin</option></Select>}</Field>
           {f.role === 'viewer' && <Field label="Reads workspace of" error={err.viewer}>{(p) => <Select {...p} value={f.viewer_of_id} onChange={(e) => setF({ ...f, viewer_of_id: e.target.value })}><option value="">Choose…</option>{analysts.map((a) => <option key={a.id} value={a.id}>{a.email}</option>)}</Select>}</Field>}

@@ -69,6 +69,19 @@ def authenticate_api_key(db: Session, full_key: str, source: str = "api") -> Pri
     return _principal_for_user(user, scopes=frozenset(key.scopes), api_key_id=key.id, source=source)
 
 
+def _issued_before_password_change(claims: dict[str, object], user: m.User) -> bool:
+    """Sessions end when the password changes (tokens carry their issue time in milliseconds)."""
+    changed = user.password_changed_at
+    if changed is None:
+        return False
+    changed = changed if changed.tzinfo else changed.replace(tzinfo=UTC)
+    iat_ms = claims.get("iat_ms")
+    if isinstance(iat_ms, int):
+        return iat_ms < int(changed.timestamp() * 1000)
+    iat = claims.get("iat")
+    return not isinstance(iat, int) or iat <= int(changed.timestamp())
+
+
 def get_principal(request: Request, db: Session = Depends(get_db)) -> Principal:
     auth = request.headers.get("authorization", "")
     api_key = request.headers.get("x-api-key")
@@ -83,7 +96,7 @@ def get_principal(request: Request, db: Session = Depends(get_db)) -> Principal:
         except TokenError:
             raise Unauthorized("invalid or expired token", code="invalid_token") from None
         user = db.get(m.User, int(claims["sub"]))
-        if user is None or not user.is_active:
+        if user is None or not user.is_active or _issued_before_password_change(claims, user):
             raise Unauthorized("invalid or expired token", code="invalid_token")
         principal = _principal_for_user(user)
     else:
@@ -121,7 +134,8 @@ def require_human(principal: Principal = Depends(get_principal)) -> Principal:
 def limit(name: str) -> Callable[..., None]:
     def dep(request: Request) -> None:
         s = get_settings()
-        rate = {"login": s.rate_login, "upload": s.rate_upload, "llm": s.rate_llm}[name]
+        rate = {"login": s.rate_login, "reset": s.rate_password_reset, "upload": s.rate_upload,
+                "llm": s.rate_llm}[name]
         principal: Principal | None = getattr(request.state, "principal", None)
         ident = principal.label if principal else (request.client.host if request.client else "unknown")
         if not ratelimit.hit(rate, f"{name}:{ident}"):

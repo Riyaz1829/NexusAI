@@ -51,7 +51,11 @@ def test_change_password_and_inactive_user(client, make_user):
     u = make_user()
     r = client.post("/api/v1/auth/change-password", headers=u["headers"],
                     json={"current_password": PASSWORD, "new_password": "another-long-password"})
-    assert r.status_code == 204
+    assert r.status_code == 200
+    # Other sessions end; the returned token keeps this one going.
+    assert client.get("/api/v1/auth/me", headers=u["headers"]).status_code == 401
+    fresh = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert client.get("/api/v1/auth/me", headers=fresh).status_code == 200
     assert client.post("/api/v1/auth/login", json={"email": u["email"], "password": PASSWORD}).status_code == 401
     assert client.post("/api/v1/auth/login",
                        json={"email": u["email"], "password": "another-long-password"}).status_code == 200

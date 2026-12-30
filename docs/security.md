@@ -8,11 +8,14 @@ with defence in depth, but it has **not** had an external security review or pen
 | Control | Implementation | Tests |
 |---|---|---|
 | Passwords | bcrypt; at least 10 characters; longer than 72 bytes rejected (not silently truncated) | `test_password_hash_roundtrip_and_reject`, `test_password_over_72_bytes_rejected`, `test_duplicate_registration_and_weak_password` |
-| Sessions | HS256 JWT, 60 minutes; signature, expiry and `sub` checked; inactive users refused | `test_jwt_roundtrip_and_tamper`, `test_jwt_expired`, `test_change_password_and_inactive_user`, `test_unauthenticated_and_bad_token` |
+| Sessions | HS256 JWT, 60 minutes; signature, expiry and `sub` checked; inactive users refused; tokens issued before the last password change or reset are refused | `test_jwt_roundtrip_and_tamper`, `test_jwt_expired`, `test_change_password_and_inactive_user`, `test_unauthenticated_and_bad_token` |
 | Roles to scopes | admin: everything; analyst: all workspace scopes; viewer: read scopes on the workspace of the analyst it is attached to (`viewer_of_id`) | `test_viewer_read_only_attached_workspace`, `test_admin_exceptions` |
 | Workspace isolation | every query goes through `owned_select` / `get_owned`; another user's resource returns **404**, not 403, so its existence is not revealed | `test_cross_user_isolation_all_resources`, `test_tasks_are_isolated_between_workspaces` |
 | Admin limits | admins see metadata only (never contents), cannot create keys for other users, and cannot remove the last admin | `test_admin_cannot_mint_keys_for_others_and_last_admin_protected` |
 | Human-only actions | creating or rotating API keys and approving agent steps need a user session, not a key | `test_approval_maps_to_input_required_then_resumes` (A2A key gets 403 on approve) |
+
+| Password reset | single-use link, 30 minutes, sent by email; only an HMAC of the token is stored; a new request replaces older links; the answer is identical whether or not the address has an account, and the work runs after the response; 3 emails per address per 15 minutes plus a per-IP limit; the token travels in the URL fragment (never sent to servers or in `Referer`) and is removed from the address bar | `test_reset_flow_end_to_end`, `test_unknown_address_gets_the_same_answer_and_no_email`, `test_expired_and_replaced_links_are_refused`, `test_reset_emails_are_limited_per_address`, `test_inactive_account_gets_no_email` |
+| Password change | ends every other session; the current one gets a new token | `test_change_password_and_inactive_user` |
 
 ## API keys
 
@@ -74,6 +77,7 @@ was scanned for keys, tokens and personal data before each commit.
 
 * No external review or penetration test.
 * No multi-factor authentication or account lockout; only the login rate limit.
+* The `file` mail backend keeps reset links on the server's disk. It is meant for development; use `smtp` or `disabled` in production.
 * No TLS termination in the compose file. Put a TLS proxy in front of it before exposing it beyond localhost.
 * The rate limiter and job execution are single-process. Background jobs are not durable across restarts; they
   are marked failed.
